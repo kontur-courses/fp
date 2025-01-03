@@ -2,10 +2,11 @@ using System.Globalization;
 using CsvHelper;
 using CsvHelper.Configuration;
 using CsvHelper.Configuration.Attributes;
+using TagCloud.Utility;
 using TagCloud.WordsReader.Settings;
 
 namespace TagCloud.WordsReader;
-public class CsvFileReader(string path, CultureInfo cultureInfo) : IWordsReader
+public class CsvFileReader(string filepath, CultureInfo cultureInfo) : BaseFileReader(filepath)
 {
     private class TableCell
     {
@@ -17,10 +18,10 @@ public class CsvFileReader(string path, CultureInfo cultureInfo) : IWordsReader
         : this(settings.FilePath, settings.Culture)
     { }
     
-    public List<string> ReadWords()
-    {
+    protected override Result<List<string>> ReadFromExistingFile(string path)
+    { 
         var configuration = new CsvConfiguration(cultureInfo)
-        {
+        { 
             HasHeaderRecord = false
         };
         

@@ -23,7 +23,7 @@ public class WordsReadersTest
     [TestCaseSource(nameof(WordsReadersTestCases))]
     public void WordsReaders_ReadWords_ShouldReadAllWords(IWordsReader reader)
     {
-        var words = reader.ReadWords();
+        var words = reader.ReadWords().GetValueOrThrow();
         string.Join(" ", words).Should().Be(FileContent);
     }
 }

@@ -2,6 +2,7 @@
 using CommandLine;
 using TagCloud;
 using TagCloud.CloudLayouter;
+using TagCloud.Utility;
 using TagCloud.Visualization;
 using TagCloud.WordsFilter;
 using TagCloud.WordsReader;
@@ -16,8 +17,10 @@ internal class Program
              .WithParsed(settings => 
              {
                 var container = BuildContainer(settings);
-                var generator = container.Resolve<TagCloudGenerator>();
-                Console.WriteLine("File saved in " + generator.GenerateTagCloud());
+                container.Resolve<TagCloudGenerator>()
+                    .GenerateTagCloud()
+                    .Then(p => $"File saved in {p}")
+                    .OnFail(err => Console.WriteLine($"Generating finished with error: {err}"));
             });
     }
     
