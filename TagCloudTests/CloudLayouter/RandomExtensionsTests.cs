@@ -1,4 +1,5 @@
 using FluentAssertions;
+using FluentAssertions.Execution;
 using SkiaSharp;
 using TagCloud.Utility;
 
@@ -14,11 +15,13 @@ public class RandomExtensionsTests
     [TestCase(0, 5, TestName = "MinValue is zero")] 
     [TestCase(-1, 10, TestName = "MinValue is negative")]
     [TestCase(50, 20, TestName = "MinValue is greater than MaxValue")]
-    public void NextSkSize_ShouldThrowArgumentOutOfRangeException_WithInvalidParams(int minValue, int maxValue)
-    { 
-        var act = () => random.NextSkSize(minValue, maxValue);
+    public void NextSkSize_ShouldReturnResult_WithInvalidParams(int minValue, int maxValue)
+    {
+        var result = random.NextSkSize(minValue, maxValue);
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        using var _ = new AssertionScope();
+        result.Should().BeOfType<Result<SKSize>>();
+        result.Error.Should().NotBeNull();
     }
 
     [Test]
@@ -28,7 +31,7 @@ public class RandomExtensionsTests
         var testRandom = new Random(seed);
         var expectedRandom = new Random(seed);
 
-        var actualSize = testRandom.NextSkSize(1, int.MaxValue);
+        var actualSize = testRandom.NextSkSize(1, int.MaxValue).GetValueOrThrow();
         var expectedSize = new SKSize(
             expectedRandom.Next(1, int.MaxValue),
             expectedRandom.Next(1, int.MaxValue));

@@ -20,7 +20,7 @@ public class CircularCloudLayouterTests
     [Test]
     public void PutNextRectangle_ShouldReturnRectangleAtCenter_WhenFirstInvoked()
     {
-        var rectSize = Random.Shared.NextSkSize(1, int.MaxValue);
+        var rectSize = Random.Shared.NextSkSize(1, int.MaxValue).GetValueOrThrow();
         
         var actualRect = circularCloudLayouter.PutNextRectangle(rectSize);
         
@@ -36,7 +36,7 @@ public class CircularCloudLayouterTests
     [Test]
     public void PutNextRectangle_ShouldReturnRectangle_WithCorrectSize()
     {
-        var rectangleSize = Random.Shared.NextSkSize(1, int.MaxValue);
+        var rectangleSize = Random.Shared.NextSkSize(1, int.MaxValue).GetValueOrThrow();
         
         var actualRectangle = circularCloudLayouter.PutNextRectangle(rectangleSize);
         
@@ -50,7 +50,8 @@ public class CircularCloudLayouterTests
         
         var rectangles = Enumerable
             .Range(0, numberOfRectangles)
-            .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared.NextSkSize(10, 27)))
+            .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared
+                .NextSkSize(10, 27).GetValueOrThrow()))
             .ToList();
 
         bool IsIntersectionBetweenRectangles(SKRect rect) => 
@@ -80,7 +81,8 @@ public class CircularCloudLayouterTests
     private List<SKRect> PutRandomRectanglesInLayouter(int numberOfRectangles) =>
         Enumerable
             .Range(0, numberOfRectangles)
-            .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared.NextSkSize(10, 27)))
+            .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared.NextSkSize(10, 27)
+                .GetValueOrThrow()))
             .ToList();
 
     private static SKSize GetLayoutSize(List<SKRect> rectangles)
