@@ -19,6 +19,8 @@ public readonly struct Result<T>(string? error, T? value = default)
         throw new InvalidOperationException($"No value. Only Error {Error}");
     }
     
+    public T GetValueOrDefault(T defaultValue) => IsSuccess ? Value! : defaultValue;
+    
     public bool IsSuccess => Error == null;
 }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using CommandLine;
 using SkiaSharp;
+using TagCloud.Utility;
 
 namespace TagCloudClient;
 
@@ -14,7 +15,10 @@ public class Options
            Required = false,
            HelpText = "Source encoding")]
     public string EncodingName { get; set; } = "utf-8";
-    public Encoding UsingEncoding => Encoding.GetEncoding(EncodingName); 
+
+    public Encoding UsingEncoding  => 
+        Result.Of(() => Encoding.GetEncoding(EncodingName))
+        .GetValueOrDefault(Encoding.UTF8);
     
     [Option('s', "size", 
         Required = false, 
