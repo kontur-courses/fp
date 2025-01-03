@@ -10,6 +10,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Summator", "Samples\Summato
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwaysGameOfLife", "Samples\ConwaysGameOfLife\ConwaysGameOfLife.csproj", "{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloud", "TagCloud\TagCloud.csproj", "{76F41BE8-C11A-43C0-89C3-7B143E13B687}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudClient", "TagCloudClient\TagCloudClient.csproj", "{DBBA3B2D-6494-4017-9BFD-AB4B4B5F2187}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudTests", "TagCloudTests\TagCloudTests.csproj", "{C0659C6A-044F-4799-B7E4-214C9DD8B9E8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,6 +38,18 @@ Global
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76F41BE8-C11A-43C0-89C3-7B143E13B687}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76F41BE8-C11A-43C0-89C3-7B143E13B687}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76F41BE8-C11A-43C0-89C3-7B143E13B687}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76F41BE8-C11A-43C0-89C3-7B143E13B687}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBBA3B2D-6494-4017-9BFD-AB4B4B5F2187}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBBA3B2D-6494-4017-9BFD-AB4B4B5F2187}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBBA3B2D-6494-4017-9BFD-AB4B4B5F2187}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBBA3B2D-6494-4017-9BFD-AB4B4B5F2187}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C0659C6A-044F-4799-B7E4-214C9DD8B9E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C0659C6A-044F-4799-B7E4-214C9DD8B9E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C0659C6A-044F-4799-B7E4-214C9DD8B9E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C0659C6A-044F-4799-B7E4-214C9DD8B9E8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C33F3A5E-A1ED-4657-9B35-968A4CB23AA1} = {754C1CC8-A8B6-46C6-B35C-8A43B80111A0}
