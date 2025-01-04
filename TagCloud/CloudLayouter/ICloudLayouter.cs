@@ -1,8 +1,9 @@
 using SkiaSharp;
+using TagCloud.Utility;
 
 namespace TagCloud.CloudLayouter;
 
 public interface ICloudLayouter
 {
-    public SKRect PutNextRectangle(SKSize rectangleSize);
+    public Result<SKRect> PutNextRectangle(SKSize rectangleSize);
 }

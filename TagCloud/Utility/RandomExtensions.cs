@@ -12,7 +12,7 @@ public static class RandomExtensions
             return Result.Fail<SKSize>($"maxValue should be greater than minValue, but was {maxValue} " +
                                        $"with minValue {minValue}");
         
-        return Result.Ok(new SKSize(random.Next(minValue, maxValue), random.Next(minValue, maxValue)));
+        return new SKSize(random.Next(minValue, maxValue), random.Next(minValue, maxValue));
     }
     
     public static SKPoint NextSkPoint(this Random random, int minValue, int maxValue) =>

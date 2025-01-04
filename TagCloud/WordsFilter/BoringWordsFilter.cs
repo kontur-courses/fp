@@ -12,7 +12,7 @@ public class BoringWordsFilter : IWordsFilter
         File.Exists(EngDic) && File.Exists(EngAff) 
             ? WordList.CreateFromFiles(EngDic, EngAff).AsResult()
                 .Then(wl => words.Where(w => !IsBoring(w, wl)).ToList()) 
-            : Result.Fail<List<string>>("Cannot find dictionaries."); 
+            : Result.Fail<List<string>>("Cannot find dictionaries"); 
     
     private static WordEntryDetail[] CheckDetails(string word, WordList wordList)
     {

@@ -1,4 +1,5 @@
 using SkiaSharp;
+using TagCloud.Utility;
 
 namespace TagCloud.PointsGenerator;
 
@@ -8,14 +9,19 @@ public class SpiralPointsGenerator : IPointsGenerator
     private readonly double radius;
     private readonly SKPoint start;
     private double angle;
-
-    public SpiralPointsGenerator(SKPoint start, double radius, double angleOffset)
+    
+    public static Result<SpiralPointsGenerator> Create(SKPoint start, double radius, double angleOffset)
     {
-        if (radius <= 0)
-            throw new ArgumentException("radius must be greater than 0");
-        if (angleOffset <= 0)
-            throw new ArgumentException("angleOffset must be greater than 0");
-        
+         if (radius <= 0)
+             return Result.Fail<SpiralPointsGenerator>($"radius must be greater than 0, but was {radius}");
+         if (angleOffset <= 0)
+             return Result.Fail<SpiralPointsGenerator>($"angleOffset must be greater than 0, but was {angleOffset}"); 
+         
+         return new SpiralPointsGenerator(start, radius, angleOffset).AsResult();
+    }
+
+    private SpiralPointsGenerator(SKPoint start, double radius, double angleOffset)
+    {
         this.angleOffset = angleOffset * Math.PI / 180;
         this.radius = radius;
         this.start = start;

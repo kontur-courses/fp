@@ -1,6 +1,8 @@
 using FluentAssertions;
+using FluentAssertions.Execution;
 using SkiaSharp;
 using TagCloud.PointsGenerator;
+using TagCloud.Utility;
 
 namespace TagCloudTests.CloudLayouter;
 
@@ -8,27 +10,28 @@ namespace TagCloudTests.CloudLayouter;
 [TestOf(typeof(SpiralPointsGenerator))]
 public class SpiralPointsGeneratorTests
 {
-    private const string RadiusErrorMessage = "radius must be greater than 0";
-    private const string AngleOffsetErrorMessage = "angleOffset must be greater than 0";
-
-    [TestCase(-1, 10, RadiusErrorMessage, TestName = "radius is negative")]
-    [TestCase(0, 3, RadiusErrorMessage, TestName = "radius is zero")]
-    [TestCase(5, -11, AngleOffsetErrorMessage, TestName = "angleOffset is negative")]
-    [TestCase(100, 0, AngleOffsetErrorMessage, TestName = "angleOffset is zero")]
-    public void SpiralPointsGenerator_ShouldThrowArgumentException_WithInvalidParams(double radius,
-        double angleOffset, string msg)
+    [TestCase(-1, 10, TestName = "radius is negative")]
+    [TestCase(0, 3, TestName = "radius is zero")]
+    [TestCase(5, -11, TestName = "angleOffset is negative")]
+    [TestCase(100, 0, TestName = "angleOffset is zero")]
+    public void SpiralPointsGenerator_ShouldReturnResult_WithInvalidParams(double radius,
+        double angleOffset)
     {
         var start = new SKPoint(0, 0);
-        
-        var act = () => new SpiralPointsGenerator(start, radius, angleOffset);
 
-        act.Should().Throw<ArgumentException>().WithMessage(msg);
+        var result = SpiralPointsGenerator.Create(start, radius, angleOffset);
+
+        using var _ = new AssertionScope();
+        result.Should().BeOfType<Result<SpiralPointsGenerator>>();
+        result.Error.Should().NotBeNull();
     }
 
     [Test]
     public void SpiralPointsGenerator_ShouldReturnExactListOfFiveFirstPoints_WithSpecialParams()
     {
-        var spiralPointsGenerator = new SpiralPointsGenerator(new SKPoint(0, 0), 2, 360);
+        var spiralPointsGenerator = SpiralPointsGenerator
+            .Create(new SKPoint(0, 0), 2, 360)
+            .GetValueOrThrow();
         var expectedListOfPoints = new List<SKPoint>
         { 
             new(0, 0), new(2, 0), new(4, 0), new(6, 0), new(8, 0)

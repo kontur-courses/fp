@@ -30,7 +30,7 @@ public class CircularCloudLayouterTests
             circularCloudLayouter.Center.X + rectSize.Width / 2, 
             circularCloudLayouter.Center.Y + rectSize.Height / 2);
         
-        actualRect.Should().BeEquivalentTo(expectedRect);
+        actualRect.GetValueOrThrow().Should().BeEquivalentTo(expectedRect);
     }
 
     [Test]
@@ -40,7 +40,7 @@ public class CircularCloudLayouterTests
         
         var actualRectangle = circularCloudLayouter.PutNextRectangle(rectangleSize);
         
-        actualRectangle.Size.Should().Be(rectangleSize);
+        actualRectangle.GetValueOrThrow().Size.Should().Be(rectangleSize);
     }
     
     [Test]
@@ -51,7 +51,7 @@ public class CircularCloudLayouterTests
         var rectangles = Enumerable
             .Range(0, numberOfRectangles)
             .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared
-                .NextSkSize(10, 27).GetValueOrThrow()))
+                .NextSkSize(10, 27).GetValueOrThrow()).GetValueOrThrow())
             .ToList();
 
         bool IsIntersectionBetweenRectangles(SKRect rect) => 
@@ -82,7 +82,7 @@ public class CircularCloudLayouterTests
         Enumerable
             .Range(0, numberOfRectangles)
             .Select(_ => circularCloudLayouter.PutNextRectangle(Random.Shared.NextSkSize(10, 27)
-                .GetValueOrThrow()))
+                .GetValueOrThrow()).GetValueOrThrow())
             .ToList();
 
     private static SKSize GetLayoutSize(List<SKRect> rectangles)

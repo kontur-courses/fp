@@ -10,6 +10,7 @@ public class TagCloudGenerator(IWordsReader reader, ITagCloudSaver saver, TagClo
 {
     private const int MinFontSize = 10;
     private const int MaxFontSize = 80;
+    
     public Result<string> GenerateTagCloud() => 
         reader
             .ReadWords()
@@ -18,8 +19,8 @@ public class TagCloudGenerator(IWordsReader reader, ITagCloudSaver saver, TagClo
             .Then(bitmapGenerator.GenerateBitmap)
             .Then(saver.Save);
     
-    private static Result<List<WordTag>> ToWordTagList(Dictionary<string, int> freqDict)
-        => freqDict.Values.Max().AsResult().Then(
+    private static Result<List<WordTag>> ToWordTagList(Dictionary<string, int> freqDict) => 
+        freqDict.Values.Max().AsResult().Then(
             m => freqDict.Select(p => ToWordTag(p, m)).ToList());
     
     private Result<Dictionary<string, int>> BuildFreqDict(List<string> words) => 
