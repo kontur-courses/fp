@@ -1,4 +1,5 @@
 using System;
+using FileSenderRailway;
 
 namespace ErrorHandling.QuerySyntax;
 
@@ -11,6 +12,7 @@ public static class ParseResultExtensions
             ? v.AsResult()
             : Result.Fail<int>(error ?? "Не число " + s);
     }
+
     public static Result<Guid> ParseGuidResult(this string s, string error = null)
     {
         Guid v;
