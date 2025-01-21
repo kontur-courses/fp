@@ -38,6 +38,5 @@ public class PolarArchimedesSpiral : IPointGenerator
             
             currentAngle += AngleOffset;
         }
-        // ReSharper disable once IteratorNeverReturns
     }
 }
