@@ -1,8 +1,9 @@
 ﻿using System.Drawing;
+using FPTool;
 
 namespace TagCloud.CloudLayouter.PointLayouter.PointGenerator;
 
 public interface IPointGenerator
 {
-    public IEnumerable<Point> StartFrom(Point startPoint);
+    public Result<IEnumerable<Point>> StartFrom(Point startPoint);
 }

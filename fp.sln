@@ -19,7 +19,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudClient", "TagCloudC
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudTests", "TagCloudTests\TagCloudTests.csproj", "{895BFBE4-77D4-4F7C-9F98-21B9DD0015A4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Result", "Result\Result.csproj", "{11B3349F-164A-4F04-9632-A98511E74430}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FPTool", "Result\FPTool.csproj", "{11B3349F-164A-4F04-9632-A98511E74430}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

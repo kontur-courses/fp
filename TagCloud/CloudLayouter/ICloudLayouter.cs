@@ -1,8 +1,9 @@
 ﻿using System.Drawing;
+using FPTool;
 
 namespace TagCloud.CloudLayouter;
 
 public interface ICloudLayouter
 {
-    public Rectangle PutNextRectangle(Size rectangleSize);
+    public Result<Rectangle> PutNextRectangle(Size rectangleSize);
 }

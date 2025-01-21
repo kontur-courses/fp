@@ -1,25 +1,23 @@
 ﻿using System.Drawing;
+using FPTool;
 using TagCloud.CloudLayouter.Settings.Generators;
 
 namespace TagCloud.CloudLayouter.PointLayouter.PointGenerator.Generators;
 
-public class SquareArchimedesSpiral : IPointGenerator
+public class SquareArchimedesSpiral(int step) : IPointGenerator
 {
-    public int Step { get; }
-    
+    public int Step { get; } = step;
+
     public SquareArchimedesSpiral(SquareSpiralSettings settings)
         : this(settings.Step)
     { }
 
-    public SquareArchimedesSpiral(int step)
-    {
-        if (step <= 0)
-            throw new ArgumentException("Step should be positive number");
-        
-        Step = step;
-    }
-    
-    public IEnumerable<Point> StartFrom(Point startPoint)
+    public Result<IEnumerable<Point>> StartFrom(Point startPoint)
+        => Step > 0 
+            ? PointGenerator(startPoint).AsResult()
+            : Result.Fail<IEnumerable<Point>>("Step should be positive number");
+
+    private IEnumerable<Point> PointGenerator(Point startPoint)
     {
         var neededPoints = 1;
         var pointsToPlace = 1;

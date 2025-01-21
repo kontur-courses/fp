@@ -1,4 +1,4 @@
-﻿namespace FuncTools;
+﻿namespace FPTool;
 
 public class None
 {

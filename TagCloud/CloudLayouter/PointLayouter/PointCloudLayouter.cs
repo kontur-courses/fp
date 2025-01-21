@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using FPTool;
 using TagCloud.CloudLayouter.PointLayouter.PointGenerator;
 using TagCloud.CloudLayouter.Settings;
 
@@ -15,26 +16,25 @@ public class PointCloudLayouter(Point center, IPointGenerator pointGenerator) : 
 
     public Point Center { get; } = center;
 
-    public Rectangle PutNextRectangle(Size rectangleSize)
+    public Result<Rectangle> PutNextRectangle(Size rectangleSize)
+        => TryPutNext(rectangleSize)
+            .Then(RememberRectangle)
+            .RefineError("There are no more points in generator");
+    
+    private Rectangle RememberRectangle(Rectangle rect)
     {
-        Rectangle placedRect;
-        try
-        {
-            placedRect = pointGenerator.StartFrom(Center)
+        placedRectangles.Add(rect);
+        placedPoints.Add(rect.Location - rect.Size / 2);
+        return rect;
+    }
+    
+    private Result<Rectangle> TryPutNext(Size rectangleSize) 
+        => pointGenerator.StartFrom(Center)
+            .Then(pointEnumerable => pointEnumerable
                 .Except(placedPoints)
                 .Select(p => CreateRectangle(p, rectangleSize))
-                .First(r => !placedRectangles.Any(r.IntersectsWith));
-        }
-        catch (InvalidOperationException)
-        {
-            throw new ArgumentException("There are no more points in generator");
-        }
-
-        placedRectangles.Add(placedRect);
-        placedPoints.Add(placedRect.Location - placedRect.Size / 2);
-        
-        return placedRect;
-    }
+                .First(r => !placedRectangles.Any(r.IntersectsWith))
+            );
 
     private static Rectangle CreateRectangle(Point center, Size rectangleSize)
     {

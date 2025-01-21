@@ -23,4 +23,8 @@
 		<PackageReference Include="WeCantSpell.Hunspell" Version="5.2.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\Result\FPTool.csproj" />
+	</ItemGroup>
+
 </Project>
