@@ -1,5 +1,6 @@
 ﻿using Autofac;
 using CommandLine;
+using FPTool;
 using TagCloud;
 using TagCloud.CloudLayouter;
 using TagCloud.CloudLayouter.PointLayouter;
@@ -23,8 +24,9 @@ internal class Program
             .WithParsed(settings =>
             {
                 var container = BuildContainer(settings);
-                var generator = container.Resolve<CloudGenerator>();
-                Console.WriteLine("File saved in " + generator.GenerateTagCloud());
+                container.Resolve<CloudGenerator>().GenerateTagCloud()
+                    .Then(p => Console.WriteLine("File saved in " + p))
+                    .OnFail(err => Console.WriteLine("Generating finished with error: " + err));
             });
     }
 
@@ -66,7 +68,7 @@ internal class Program
         builder
             .RegisterType<CsvFileReader>().As<IWordsReader>()
             .OnlyIf(_ => Path.GetExtension(settings.FilePath) == ".csv");
-        
+
         builder
             .RegisterType<WordFileReader>().As<IWordsReader>()
             .OnlyIf(_ => Path.GetExtension(settings.FilePath) == ".docx");
@@ -83,7 +85,7 @@ internal class Program
         builder
             .RegisterType<PolarArchimedesSpiral>().As<IPointGenerator>()
             .OnlyIf(_ => settings.UsingGenerator == PossibleGenerators.POLAR_SPIRAL);
-        
+
         builder
             .RegisterType<SquareArchimedesSpiral>().As<IPointGenerator>()
             .OnlyIf(_ => settings.UsingGenerator == PossibleGenerators.SQUARE_SPIRAL);
