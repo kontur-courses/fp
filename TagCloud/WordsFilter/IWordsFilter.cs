@@ -1,9 +1,8 @@
-﻿namespace TagCloud.WordsFilter;
+﻿using FPTool;
+
+namespace TagCloud.WordsFilter;
 
 public interface IWordsFilter
 {
-    /*
-     * Apply some function on words list
-     */
-    List<string> ApplyFilter(List<string> words);
+    Result<List<string>> ApplyFilter(List<string> words);
 }
