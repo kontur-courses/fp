@@ -1,15 +1,16 @@
-﻿using TagCloud.WordsReader.Settings;
+﻿using FPTool;
+using TagCloud.WordsReader.Settings;
 using Xceed.Words.NET;
 
 namespace TagCloud.WordsReader.Readers;
 
-public class WordFileReader(string path) : IWordsReader
+public class WordFileReader(string filePath) : BaseFileReader(filePath)
 {
     public WordFileReader(WordFileReaderSettings settings)
         : this(settings.FilePath)
     { }
-    
-    public List<string> ReadWords()
+
+    protected override Result<List<string>> ReadFromExistingFile(string path) 
     {
         using var document = DocX.Load(path);
         var paragraphs = document.Paragraphs;

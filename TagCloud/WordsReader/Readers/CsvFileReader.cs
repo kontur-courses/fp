@@ -2,11 +2,12 @@
 using CsvHelper;
 using CsvHelper.Configuration;
 using CsvHelper.Configuration.Attributes;
+using FPTool;
 using TagCloud.WordsReader.Settings;
 
 namespace TagCloud.WordsReader.Readers;
 
-public class CsvFileReader(string path, CultureInfo cultureInfo) : IWordsReader
+public class CsvFileReader(string filePath, CultureInfo cultureInfo) : BaseFileReader(filePath)
 {
     private class TableCell
     {
@@ -17,8 +18,8 @@ public class CsvFileReader(string path, CultureInfo cultureInfo) : IWordsReader
     public CsvFileReader(CsvFileReaderSettings settings)
         : this(settings.FilePath, settings.Culture)
     { }
-    
-    public List<string> ReadWords()
+
+    protected override Result<List<string>> ReadFromExistingFile(string path) 
     {
         var configuration = new CsvConfiguration(cultureInfo)
         {
@@ -29,5 +30,4 @@ public class CsvFileReader(string path, CultureInfo cultureInfo) : IWordsReader
         using var csv = new CsvReader(reader, configuration);
         return csv.GetRecords<TableCell>().Select(cell => cell.Word).ToList();
     }
-    
 }

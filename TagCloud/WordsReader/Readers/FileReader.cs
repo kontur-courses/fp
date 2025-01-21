@@ -1,15 +1,16 @@
 ﻿using System.Text;
+using FPTool;
 using TagCloud.WordsReader.Settings;
 
 namespace TagCloud.WordsReader.Readers;
 
-public class FileReader(string path, Encoding encoding) : IWordsReader
+public class FileReader(string filePath, Encoding encoding) : BaseFileReader(filePath)
 {
     public FileReader(FileReaderSettings settings)
         : this(settings.FilePath, settings.Encoding)
     { }
-    
-    public List<string> ReadWords() 
+
+    protected override Result<List<string>> ReadFromExistingFile(string path) 
         => File.ReadAllLines(path, encoding)
             .Select(line => line.Split(" "))
             .SelectMany(arr => arr)
