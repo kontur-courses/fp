@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using FPTool;
 
 namespace TagCloud.ImageSaver;
 
@@ -6,19 +7,20 @@ namespace TagCloud.ImageSaver;
 public class BitmapFileSaver(string imageName, string imageFormat) : IImageSaver
 {
     private readonly List<string> supportedFormats = ["png", "jpg", "jpeg", "bmp"];
-    
+
     public BitmapFileSaver(FileSaveSettings settings)
         : this(settings.ImageName, settings.ImageFormat)
     { }
-    
-    public string Save(Bitmap image)
+
+    public Result<string> Save(Bitmap image)
+        => !supportedFormats.Contains(imageFormat)
+            ? Result.Fail<string>($"Unsupported image format: {imageFormat}")
+            : $"{imageName}.{imageFormat}".AsResult().Then(n => SaveImage(image, n));
+
+    private static string SaveImage(Bitmap image, string name)
     {
-        if (!supportedFormats.Contains(imageFormat))
-            throw new ArgumentException($"Unsupported image format: {imageFormat}");
-        
-        var fullImageName = $"{imageName}.{imageFormat}";
-        image.Save(fullImageName);
-        return Path.Combine(Directory.GetCurrentDirectory(), fullImageName);
+        image.Save(name);
+        return Path.Combine(Directory.GetCurrentDirectory(), name);
     }
 }
 #pragma warning restore CA1416

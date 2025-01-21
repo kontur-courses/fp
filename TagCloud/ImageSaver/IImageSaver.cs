@@ -1,8 +1,9 @@
 ﻿using System.Drawing;
+using FPTool;
 
 namespace TagCloud.ImageSaver;
 
 public interface IImageSaver
 {
-    public string Save(Bitmap image);
+    public Result<string> Save(Bitmap image);
 }
