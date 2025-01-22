@@ -33,7 +33,7 @@ public class TagCloudDrawerTests
             TestContext.CurrentContext.Test.Name, 
             new Font(FontFamily.GenericSerif, 1),
             new ConstantColorSelector(Color.Black)
-        );
+        ).GetValueOrThrow();
     }
 
     [Test]

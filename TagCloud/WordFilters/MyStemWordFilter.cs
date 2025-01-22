@@ -1,6 +1,5 @@
 ﻿using MyStemWrapper;
 using TagCloud.Excluders;
-using TagCloud.TextHandlers;
 
 namespace TagCloud.WordFilters;
 

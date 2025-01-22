@@ -9,7 +9,7 @@ class Program
     {
         Parser.Default.ParseArguments<Options>(args)
             .AsResult()
-            .FailIfFalse(result => result.Tag == ParserResultType.Parsed, "Options parse error")
+            .FailIfFalse(result => result.Tag == ParserResultType.Parsed, $"Options parse error")
             .Then(result => result.Value)
             .Then(TagCloudServicesFactory.ConfigureServiceAndGet<TagCloudGenerator>)
             .Then(generator => generator.Generate())

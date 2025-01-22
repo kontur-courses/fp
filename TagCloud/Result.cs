@@ -93,13 +93,14 @@ public static class Result
     {
         return input.Then(inp => OfAction(() => continuation(inp)));
     }
+
     public static Result<T> FailIfNull<T>(Func<T> f, string e = null)
     {
         var value = f();
         if (value == null) return Fail<T>(e);
         return Ok(value);
     }
-        
+
     public static Result<T> FailIfFalse<T>(this Result<T> result, Predicate<T> f, string e = null)
     {
         if (!result.IsSuccess) return result;
@@ -138,4 +139,5 @@ public static class Result
     {
         return input.ReplaceError(err => errorMessage + ". " + err);
     }
+    
 }

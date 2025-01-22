@@ -28,10 +28,9 @@ public class TagCloudGenerator
             .OrderByDescending(pair => pair.Value)
             .Select(PutTextInRectangle)
             .ToList();
-        if (rectangles.Any(result => !result.IsSuccess))
-            return Result.Fail<None>("Can't place some rectangles");
-
-        return drawer.Draw(rectangles.Select(result => result.Value).ToList());
+        return rectangles.Any(result => !result.IsSuccess)
+            ? Result.Fail<None>("Can't place some rectangles")
+            : drawer.Draw(rectangles.Select(result => result.Value).ToList());
     }
 
     private Result<TextRectangle> PutTextInRectangle(KeyValuePair<string, int> pair)
