@@ -49,8 +49,7 @@ namespace TagCloud.TagCloudService
 
                 var fitsIntoImage = FitsIntoImage(rectangleResult.Value, imageConfig.Width, imageConfig.Height);
                 if (!rectangleResult.IsSuccess || !fitsIntoImage)
-                    return Result.Fail<IEnumerable<WordTag>>(rectangleResult.Error)
-                        .RefineError("Не удалось расположить слово");
+                    return Result.Fail<IEnumerable<WordTag>>("Не удалось расположить слово");
 
                 rectangles.Add(rectangleResult.Value);
 

@@ -7,7 +7,7 @@ namespace TagCloud.Config
     {
         public static ImageConfig DefaultImageConfig
         {
-            get { return new ImageConfig(40, 400, Color.Black, [Color.Red, Color.Blue, Color.Green, Color.White], ColorScheme.RoundRobin); }
+            get { return new ImageConfig(400, 400, Color.Black, [Color.Red, Color.Blue, Color.Green, Color.White], ColorScheme.RoundRobin); }
         }
 
         public static CloudLayouterConfig DefaultCloudLayouterConfig

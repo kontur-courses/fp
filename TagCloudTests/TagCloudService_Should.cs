@@ -1,4 +1,5 @@
-﻿using FluentAssertions;
+﻿using Castle.Components.DictionaryAdapter.Xml;
+using FluentAssertions;
 using TagCloud.CloudLayouter;
 using TagCloud.Config;
 using TagCloud.Models;
@@ -20,6 +21,33 @@ namespace TagCloudTests
             var wordProcessor = new WordProcessor(appConfig);
 
             tagCloudService = new TagCloudService(cloudLayouter, wordProcessor, appConfig);
+        }
+
+        [Test]
+        public void CantCreateTagsCloud_SmallImageSize()
+        {
+            var appConfig = new AppConfig();
+            appConfig.ImageConfig = appConfig.ImageConfig with { Height=10, Width=10 };
+
+            var cloudLayouter = new CircularCloudLayouter(appConfig);
+            var wordProcessor = new WordProcessor(appConfig);
+
+            tagCloudService = new TagCloudService(cloudLayouter, wordProcessor, appConfig);
+
+            var wordsData = new List<string>()
+            {
+                "яблоко",
+                "банан",
+                "груша",
+            };
+
+            var boringData = new List<string>();
+
+            var wordTags = tagCloudService.GetWordTags(wordsData, boringData);
+
+            wordTags.IsSuccess.Should().BeFalse();
+
+            wordTags.Error.Should().NotBeNull();
         }
 
         [Test]
