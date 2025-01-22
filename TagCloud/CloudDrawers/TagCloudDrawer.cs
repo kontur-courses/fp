@@ -10,13 +10,11 @@ public class TagCloudDrawer : ICloudDrawer
     private readonly string path;
     private readonly IColorSelector selector;
     private readonly string name;
-    private readonly Font font;
 
     private TagCloudDrawer(string path, string name, IColorSelector selector, Font font)
     {
         this.path = path;
         this.selector = selector;
-        this.font = font;
         this.name = name;
     }
 
@@ -47,13 +45,11 @@ public class TagCloudDrawer : ICloudDrawer
         var pathToFile = Path.Combine(path, name);
         var result = Result.OfAction(() => bitmap.Save(pathToFile));
         Console.WriteLine($"Tag cloud visualization saved to file {path}");
-        return result ;
+        return result;
     }
 
     public static Result<TagCloudDrawer> Create(string path, string name, Font font, IColorSelector selector)
     {
-        return !Directory.Exists(path)
-            ? Result.Fail<TagCloudDrawer>($"Directory {path} does not exist, create it or change path in configuration")
-            : new TagCloudDrawer(path, name, selector, font);
+        return new TagCloudDrawer(path, name, selector, font);
     }
 }

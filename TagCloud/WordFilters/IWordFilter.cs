@@ -1,6 +1,4 @@
-﻿using TagCloud.TextHandlers;
-
-namespace TagCloud.Excluders;
+﻿namespace TagCloud.Excluders;
 
 public interface IWordFilter
 {

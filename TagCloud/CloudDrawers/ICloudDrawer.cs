@@ -1,5 +1,4 @@
-﻿using System.Drawing;
-using TagCloud;
+﻿using TagCloud;
 
 namespace TagCloudTests;
 

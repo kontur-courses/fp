@@ -1,5 +1,4 @@
-﻿using MyStemWrapper;
-using TagCloud.Excluders;
+﻿using TagCloud.Excluders;
 
 namespace TagCloud.TextHandlers;
 
@@ -22,10 +21,5 @@ public class FileTextHandler(Stream stream, IWordFilter filter) : ITextHandler
         wordCounts = filter.ExcludeWords(wordCounts);
 
         return wordCounts;
-    }
-
-    public static Result<FileTextHandler> Create()
-    {
-        throw new NotImplementedException();
     }
 }
