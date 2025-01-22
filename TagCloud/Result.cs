@@ -139,5 +139,12 @@ public static class Result
     {
         return input.ReplaceError(err => errorMessage + ". " + err);
     }
+    public static Result<TInput> AddOtherPipelineError<TInput>(
+        this Result<TInput> input,
+        string errorMessage)
+    {
+        if (input.IsSuccess) return Fail<TInput>(errorMessage);
+        return Fail<TInput>(input.Error + "." + errorMessage);
+    }
     
 }

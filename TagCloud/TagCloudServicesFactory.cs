@@ -15,7 +15,7 @@ public static class TagCloudServicesFactory
     public static Result<ContainerBuilder> ConfigureService(Options options)
     {
         var builder = new ContainerBuilder();
-        builder.RegisterInstance(new ConstantColorSelector(Color.Black));
+
 
         var colorSelectorTypes = Assembly.GetExecutingAssembly()
             .GetTypes()
@@ -52,6 +52,7 @@ public static class TagCloudServicesFactory
 
         builder.RegisterType<TextMeasurer>().AsSelf().SingleInstance();
 
+        builder.RegisterType<MyStemWordFilter>().As<IWordFilter>().SingleInstance();
         builder.Register(provider => TagCloudDrawer.Create(
             options.DestinationPath,
             options.Name,
@@ -60,7 +61,6 @@ public static class TagCloudServicesFactory
         ).Value).As<ICloudDrawer>().SingleInstance();
 
 
-        builder.RegisterType<MyStemWordFilter>().As<IWordFilter>().SingleInstance();
         var filestream = Result.Of(() => File.Open(options.SourcePath, FileMode.Open))
             .Then(stream => builder
                 .Register(provider =>
@@ -71,10 +71,11 @@ public static class TagCloudServicesFactory
                 ).As<ITextHandler>().SingleInstance()).RefineError("Incorrect path to file with data");
 
 
-        return builder
+        var result = builder
             .AsResult()
-            .RefineError(filestream.Error)
-            .RefineError(font.Error);
+            .AddOtherPipelineError(filestream.Error)
+            .AddOtherPipelineError(font.Error);
+        return result;
     }
 
     public static Result<T> ConfigureServiceAndGet<T>(Options option)
