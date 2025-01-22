@@ -46,7 +46,8 @@ public static class TagCloudServicesFactory
             SpiralCloudShaper.Create(new Point(0, 0), coefficient: options.Density)).SingleInstance();
         builder.RegisterType<CloudLayouter>().AsSelf().SingleInstance();
         var font = Result.Of(() => new Font(new FontFamily(options.Font), options.FontSize))
-            .Then(font => builder.Register(_ => font).As<Font>().InstancePerLifetimeScope());
+            .Then(font => builder.Register(_ => font).As<Font>().InstancePerLifetimeScope())
+            .RefineError("Install this font or choose other one");
 
 
         builder.RegisterType<TextMeasurer>().AsSelf().SingleInstance();
@@ -67,7 +68,7 @@ public static class TagCloudServicesFactory
                         stream: stream,
                         filter: provider.Resolve<IWordFilter>()
                     )
-                ).As<ITextHandler>().SingleInstance());
+                ).As<ITextHandler>().SingleInstance()).RefineError("Incorrect path to file with data");
 
 
         return builder
