@@ -53,12 +53,16 @@ public static class TagCloudServicesFactory
         builder.RegisterType<TextMeasurer>().AsSelf().SingleInstance();
 
         builder.RegisterType<MyStemWordFilter>().As<IWordFilter>().SingleInstance();
-        builder.Register(provider => TagCloudDrawer.Create(
-            options.DestinationPath,
-            options.Name,
-            provider.Resolve<Font>(),
-            provider.Resolve<IColorSelector>()
-        ).Value).As<ICloudDrawer>().SingleInstance();
+
+
+        var destanation = builder.Register(provider => TagCloudDrawer.Create(
+                options.DestinationPath,
+                options.Name,
+                provider.Resolve<Font>(),
+                provider.Resolve<IColorSelector>()
+            ).Value).As<ICloudDrawer>().SingleInstance().AsResult()
+            .FailIfFalse(_ => Directory.Exists(options.DestinationPath)).ReplaceError(err =>
+                $"Directory {options.DestinationPath} does not exist, create it or change path in configuration");
 
 
         var filestream = Result.Of(() => File.Open(options.SourcePath, FileMode.Open))
@@ -74,7 +78,8 @@ public static class TagCloudServicesFactory
         var result = builder
             .AsResult()
             .AddOtherPipelineError(filestream.Error)
-            .AddOtherPipelineError(font.Error);
+            .AddOtherPipelineError(font.Error)
+            .AddOtherPipelineError(destanation.Error);
         return result;
     }
 
