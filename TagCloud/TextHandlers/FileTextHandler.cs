@@ -23,4 +23,9 @@ public class FileTextHandler(Stream stream, IWordFilter filter) : ITextHandler
 
         return wordCounts;
     }
+
+    public static Result<FileTextHandler> Create()
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -18,10 +18,10 @@ public class CloudLayouter
     public Result<Rectangle> PutNextRectangle(Size size)
     {
         if (size.Width <= 0)
-            throw new ArgumentException("Size width must be positive number");
+            return Result.Fail<Rectangle>("Size width must be positive number");
         if (size.Height <= 0)
-            throw new ArgumentException("Size height must be positive number");
-        
+            return Result.Fail<Rectangle>("Size height must be positive number");
+
         Rectangle rectangle = Rectangle.Empty;
         foreach (var point in shaper.GetPossiblePoints())
         {
@@ -29,7 +29,7 @@ public class CloudLayouter
             if (!Rectangles.Any(rect => rect.IntersectsWith(rectangle)))
                 break;
         }
-        
+
         rectangles.Add(rectangle);
         return rectangle;
     }

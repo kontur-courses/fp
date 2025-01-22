@@ -6,15 +6,13 @@ using TagCloud.TextHandlers;
 using TagCloud.WordFilters;
 using TagCloudApplication;
 using TagCloudTests;
-using ColorConverter = TagCloud.Extensions.ColorConverter;
-using System.Linq;
 using System.Reflection;
 
 namespace TagCloud;
 
 public static class TagCloudServicesFactory
 {
-    public static IContainer ConfigureService(Options options)
+    public static ContainerBuilder ConfigureService(Options options)
     {
         var builder = new ContainerBuilder();
         builder.RegisterInstance(new ConstantColorSelector(Color.Black));
@@ -27,7 +25,7 @@ public static class TagCloudServicesFactory
                 ?.Invoke(null, new object[] { options }) is IColorSelector)
             .ToList();
 
-        colorSelectorTypes.ForEach(type =>
+        colorSelectorTypes.First(type =>
         {
             if (type.GetMethod(nameof(IColorSelector.CreateFromOptions),
                         BindingFlags.Static | BindingFlags.Public)
@@ -35,15 +33,18 @@ public static class TagCloudServicesFactory
             {
                 builder.RegisterInstance(instance).As<IColorSelector>().SingleInstance();
             }
+
+            return false;
         });
         builder.RegisterType<TagCloudGenerator>().AsSelf().SingleInstance();
 
         builder.Register<ICloudShaper>(provider =>
             SpiralCloudShaper.Create(new Point(0, 0), coefficient: options.Density)).SingleInstance();
         builder.RegisterType<CloudLayouter>().AsSelf().SingleInstance();
+        var font = Result.Of(() => new Font(new FontFamily(options.Font), options.FontSize))
+            .Then(font => builder.Register(_ => font).As<Font>().InstancePerLifetimeScope());
 
-        builder.Register(_ => new Font(new FontFamily(options.Font), options.FontSize)).As<Font>()
-            .InstancePerLifetimeScope();
+
         builder.RegisterType<TextMeasurer>().AsSelf().SingleInstance();
 
         builder.Register(provider => TagCloudDrawer.Create(
@@ -51,26 +52,28 @@ public static class TagCloudServicesFactory
             options.Name,
             provider.Resolve<Font>(),
             provider.Resolve<IColorSelector>()
-        )).As<ICloudDrawer>().SingleInstance();
+        ).Value).As<ICloudDrawer>().SingleInstance();
 
 
         builder.RegisterType<MyStemWordFilter>().As<IWordFilter>().SingleInstance();
+        var filesteam = Result.Of(() => File.Open(options.SourcePath, FileMode.Open))
+            .Then(stream => builder
+                .Register(provider =>
+                    new FileTextHandler(
+                        stream: stream,
+                        filter: provider.Resolve<IWordFilter>()
+                    )
+                ).As<ITextHandler>().SingleInstance());
 
-        builder.Register(provider =>
-            new FileTextHandler(
-                stream: File.Open(options.SourcePath, FileMode.Open),
-                filter: provider.Resolve<IWordFilter>()
-            )
-        ).As<ITextHandler>().SingleInstance();
 
-        return builder.Build();
+        return builder;
     }
 
     public static Result<T> ConfigureServiceAndGet<T>(Options option)
     {
         var result = Result.Of(() => ConfigureService(option));
         if (!result.IsSuccess) return Result.Fail<T>(result.Error);
-        using var container = result.Value;
+        using var container = result.Value.Build();
         return container.Resolve<T>();
     }
 }

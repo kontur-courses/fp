@@ -23,7 +23,7 @@ public class TagCloudDrawer : ICloudDrawer
     public Result<None> Draw(List<TextRectangle> rectangles)
     {
         if (rectangles.Count == 0)
-            throw new ArgumentException("Empty rectangles list");
+            return Result.Fail<None>("Empty rectangles list");
 
         var containingRect = rectangles
             .Select(r => r.Rectangle)
@@ -39,20 +39,21 @@ public class TagCloudDrawer : ICloudDrawer
                 .ToArray()
         );
 
-        return Result.OfAction(() => SaveToFile(bitmap));
+        return SaveToFile(bitmap);
     }
 
-    private void SaveToFile(Bitmap bitmap)
+    private Result<None> SaveToFile(Bitmap bitmap)
     {
         var pathToFile = Path.Combine(path, name);
-        bitmap.Save(pathToFile);
+        var result = Result.OfAction(() => bitmap.Save(pathToFile));
         Console.WriteLine($"Tag cloud visualization saved to file {path}");
+        return result ;
     }
 
-    public static TagCloudDrawer Create(string path, string name, Font font, IColorSelector selector)
+    public static Result<TagCloudDrawer> Create(string path, string name, Font font, IColorSelector selector)
     {
-        if (!Directory.Exists(path))
-            throw new ArgumentException("Directory does not exist");
-        return new TagCloudDrawer(path, name, selector, font);
+        return !Directory.Exists(path)
+            ? Result.Fail<TagCloudDrawer>($"Directory {path} does not exist, create it or change path in configuration")
+            : new TagCloudDrawer(path, name, selector, font);
     }
 }
