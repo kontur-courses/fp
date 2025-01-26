@@ -17,10 +17,10 @@ public class TagCloudDrawerTests
     {
         if (!Path.Exists(RelativePathToTestDirectory))
             Directory.CreateDirectory(RelativePathToTestDirectory);
-        
+
         path = Path.GetFullPath(RelativePathToTestDirectory);
         directory = new DirectoryInfo(path);
-        
+
         foreach (var file in directory.EnumerateFiles())
             file.Delete();
     }
@@ -29,8 +29,8 @@ public class TagCloudDrawerTests
     public void SetUp()
     {
         drawer = TagCloudDrawer.Create(
-            path, 
-            TestContext.CurrentContext.Test.Name, 
+            path,
+            TestContext.CurrentContext.Test.Name,
             new Font(FontFamily.GenericSerif, 1),
             new ConstantColorSelector(Color.Black)
         ).GetValueOrThrow();
@@ -39,18 +39,19 @@ public class TagCloudDrawerTests
     [Test]
     public void Throw_ThenDrawEmptyList()
     {
-        Assert.Throws<ArgumentException>(() => drawer.Draw(new List<TextRectangle>()));
+        Assert.Throws<InvalidOperationException>(() => drawer.Draw(new List<TextRectangle>())
+            .GetValueOrThrow());
     }
 
     [Test]
     public void Throw_ThenDirectoryDoesNotExist()
     {
-        Assert.Throws<ArgumentException>(() => TagCloudDrawer.Create(
+        var f = () => TagCloudDrawer.Create(
             path: "PathDontExist",
             name: "xxx",
             new Font(FontFamily.GenericSerif, 1),
-            new ConstantColorSelector(Color.Black))
-        );
+            new ConstantColorSelector(Color.Black)).GetValueOrThrow();
+        Assert.Throws<InvalidOperationException>(() => f());
     }
 
     [Test]

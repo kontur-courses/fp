@@ -15,4 +15,13 @@
       <ProjectReference Include="..\TagCloud\TagCloud.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Include="bin\Debug\net8.0\mystem.exe" />
+      <None Include="bin\Debug\net8.0\runtimes\mystem.exe" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="bin\Debug\net8.0\runtimes\" />
+    </ItemGroup>
+
 </Project>

@@ -9,6 +9,8 @@ public class Options
     
     [Option('s', "source", HelpText = "Set source path.", Default = @"..\..\..\Results\text.txt")]
     public string SourcePath { get; set; }
+    [Option( "myStemExePath", HelpText = "Set source path of mystem.exe.", Default = "mystem.exe")]
+    public string MyStemExePath { get; set; }
     
     [Option('n', "name", HelpText = "Set name of result picture.", Default = "default.png")]
     public string Name { get; set; }

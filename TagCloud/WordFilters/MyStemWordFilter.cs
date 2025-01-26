@@ -5,6 +5,8 @@ namespace TagCloud.WordFilters;
 
 public class MyStemWordFilter : IWordFilter
 {
+    MyStem _myStem;
+
     private static readonly string[] ForbidenSpeechParts = new[]
     {
         "PR", // предлог
@@ -13,14 +15,17 @@ public class MyStemWordFilter : IWordFilter
         "INTJ" // междометие
     };
 
+    public MyStemWordFilter(MyStem myStem)
+    {
+        _myStem = myStem;
+    }
+
     public Dictionary<string, int> ExcludeWords(Dictionary<string, int> counts)
     {
-        var stem = new MyStem();
-        stem.Parameters = "-lig";
         var newCounts = new Dictionary<string, int>();
         foreach (var (word, count) in counts)
         {
-            var analysis = stem.Analysis(word);
+            var analysis = _myStem.Analysis(word);
             if (string.IsNullOrEmpty(analysis))
                 continue;
 
@@ -36,5 +41,24 @@ public class MyStemWordFilter : IWordFilter
         }
 
         return newCounts;
+    }
+
+    public static Result<MyStemWordFilter> Create(string pathToExe)
+    {
+        var myStem = new MyStem
+        {
+            PathToMyStem = pathToExe,
+            Parameters = "-lig"
+        };
+        try
+        {
+            myStem.Analysis("тест");
+        }
+        catch (Exception e)
+        {
+            return Result.Fail<MyStemWordFilter>(e.Message);
+        }
+
+        return new MyStemWordFilter(myStem);
     }
 }

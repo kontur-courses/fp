@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using TagCloud.ColorSelectors;
 using TagCloudApplication;
+using TagCloudTests;
 using ColorConverter = TagCloud.Extensions.ColorConverter;
 
 namespace TagCloud;

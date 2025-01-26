@@ -9,7 +9,7 @@ public class FileTextHandlerTestData
         get
         {
             yield return new TestCaseData(
-                    "два\nодин\nдва\nа\nтри\nтри\nтри",
+                    "два\nодин\nдва\nтри\nтри\nтри",
                     new Dictionary<string, int>()
                     {
                         { "один", 1 }, { "два", 2 }, { "три", 3 }

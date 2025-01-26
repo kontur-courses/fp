@@ -141,10 +141,10 @@ public static class Result
     }
     public static Result<TInput> AddOtherPipelineError<TInput>(
         this Result<TInput> input,
-        string errorMessage)
+        string? errorMessage)
     {
-        if (input.IsSuccess) return Fail<TInput>(errorMessage);
-        return Fail<TInput>(input.Error + "." + errorMessage);
+        if (errorMessage is not null) return Fail<TInput>(errorMessage);
+        return input;
     }
     
 }

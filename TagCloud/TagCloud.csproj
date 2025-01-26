@@ -15,4 +15,8 @@
       <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Include="bin\Debug\net8.0\mystem.exe" />
+    </ItemGroup>
+
 </Project>

@@ -50,6 +50,8 @@ public class TagCloudDrawer : ICloudDrawer
 
     public static Result<TagCloudDrawer> Create(string path, string name, Font font, IColorSelector selector)
     {
-        return new TagCloudDrawer(path, name, selector, font);
+        return !Directory.Exists(path)
+            ? Result.Fail<TagCloudDrawer>($"Directory {path} does not exist, create it or change path in configuration")
+            : new TagCloudDrawer(path, name, selector, font);
     }
 }
