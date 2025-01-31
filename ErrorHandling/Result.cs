@@ -9,16 +9,10 @@ public class None
     }
 }
 
-public struct Result<T>
+public readonly struct Result<T>(string error, T value = default)
 {
-    public Result(string error, T value = default(T))
-    {
-        Error = error;
-        Value = value;
-    }
-
-    public string Error { get; }
-    internal T Value { get; }
+    public string Error { get; } = error;
+    internal T Value { get; } = value;
 
     public T GetValueOrThrow()
     {
@@ -62,20 +56,32 @@ public static class Result
         this Result<TInput> input,
         Func<TInput, TOutput> continuation)
     {
-        throw new NotImplementedException();
+        return input.Then(x => Of(() => continuation(x)));
     }
 
     public static Result<TOutput> Then<TInput, TOutput>(
         this Result<TInput> input,
         Func<TInput, Result<TOutput>> continuation)
     {
-        throw new NotImplementedException();
+        return input.IsSuccess ? continuation(input.Value) : Fail<TOutput>(input.Error);
     }
 
     public static Result<TInput> OnFail<TInput>(
         this Result<TInput> input,
         Action<string> handleError)
     {
-        throw new NotImplementedException();
+        if (input.IsSuccess) return new Result<TInput>(input.Error, input.Value);
+        handleError(input.Error);
+        return Fail<TInput>(input.Error);
+    }
+
+    public static Result<TInput> ReplaceError<TInput>(this Result<TInput> input, Func<string, string> replacement)
+    {
+        return input.IsSuccess ? input : Fail<TInput>(replacement(input.Error));
+    }
+
+    public static Result<TInput> RefineError<TInput>(this Result<TInput> input, string addition)
+    {
+        return input.ReplaceError(error => $"{addition}. {error}");
     }
 }
