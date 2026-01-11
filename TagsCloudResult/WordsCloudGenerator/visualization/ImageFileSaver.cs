@@ -8,9 +8,6 @@ public sealed class ImageFileSaver : IImageSaver
 {
     public Result Save(Bitmap bitmap, string filePath)
     {
-        if (bitmap == null)
-            return Result.Fail("Bitmap is null");
-
         if (string.IsNullOrWhiteSpace(filePath))
             return Result.Fail("Invalid file path");
 

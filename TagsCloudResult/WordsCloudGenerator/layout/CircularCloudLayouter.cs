@@ -368,8 +368,8 @@ public sealed class CircularCloudLayouter : ICloudLayouter
 
     public Result<CloudElement[]> LayoutCloud(CloudElement[] elements, FontSizeRange fontSizeRange)
     {
-        if (elements == null || elements.Length == 0)
-            return Result<CloudElement[]>.Fail("Elements cannot be null or empty.");
+        if (elements.Length == 0)
+            return Result<CloudElement[]>.Fail("Elements cannot be empty.");
 
         var maxFrequency = elements.Max(e => e.Frequency);
         if (maxFrequency == 0) maxFrequency = 1;

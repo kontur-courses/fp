@@ -27,11 +27,11 @@ public class TextFileReader : IFileReader
             
             return Result<string[]>.Ok(words);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
             return Result<string[]>.Fail($"Access denied to file: {filePath}.");
         }
-        catch (IOException ex)
+        catch (IOException)
         {
             return Result<string[]>.Fail($"I/O error reading file: {filePath}. Try to close file if it open.");
         }

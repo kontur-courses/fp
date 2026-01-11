@@ -91,67 +91,10 @@ public class CloudVisualizer : ICloudVisualizer
         }
     }
     
-    public Result SaveToFile(
-        IReadOnlyList<CloudElement> elements,
-        VisualizationSettings settings,
-        string filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            return Result.Fail(VisualizationErrors.InvalidFilePath);
-       
-        try
-        {
-            var directory = Path.GetDirectoryName(filePath);
-            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
-            {
-                try
-                {
-                    Directory.CreateDirectory(directory);
-                }
-                catch (Exception ex)
-                {
-                    return Result.Fail($"Cannot create directory: {ex.Message}");
-                }
-            }
-            
-            var visualizeResult = Visualize(elements, settings);
-            
-            if (!visualizeResult.IsSuccess)
-                return Result.Fail($"Visualization failed: {visualizeResult.Error}");
-            
-            using var bitmap = visualizeResult.Value;
-            
-            var extension = Path.GetExtension(filePath).ToLowerInvariant();
-            var imageFormat = extension switch
-            {
-                ".png" => System.Drawing.Imaging.ImageFormat.Png,
-                ".jpg" or ".jpeg" => System.Drawing.Imaging.ImageFormat.Jpeg,
-                ".bmp" => System.Drawing.Imaging.ImageFormat.Bmp,
-                ".gif" => System.Drawing.Imaging.ImageFormat.Gif,
-                ".tiff" or ".tif" => System.Drawing.Imaging.ImageFormat.Tiff,
-                _ => System.Drawing.Imaging.ImageFormat.Png
-            };
-            
-            try
-            {
-                bitmap.Save(filePath, imageFormat);
-                return Result.Ok();
-            }
-            catch (Exception ex)
-            {
-                return Result.Fail($"{VisualizationErrors.FileSaveFailed}: {ex.Message}");
-            }
-        }
-        catch (Exception ex)
-        {
-            return Result.Fail($"{VisualizationErrors.FileSaveFailed}: {ex.Message}");
-        }
-    }
-    
     private Result<Size> CalculateRequiredImageSize(IReadOnlyList<CloudElement> elements, int padding)
     {
-        if (padding < 0 || padding > 1000)
-            return Result<Size>.Fail("Invalid padding value");
+        if (padding is < 0 or > 1000)
+            return Result<Size>.Fail("Invalid padding value. Padding must be from 0 to 1000");
         
         try
         {

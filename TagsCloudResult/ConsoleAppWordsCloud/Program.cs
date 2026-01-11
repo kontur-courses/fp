@@ -14,11 +14,13 @@ public class Program
 
         var ui = new ConsoleSettingsUI();
         var settings = ui.Run();
-
+        
+        if (!settings.IsSuccess) return;
+        
         var generator = container.Resolve<ICloudGenerator>();
         var client = new CloudGenerationClient(generator);
 
-        var result = client.Generate(settings);
+        var result = client.Generate(settings.Value);
 
         if (!result.IsSuccess)
         {
@@ -27,8 +29,9 @@ public class Program
             return;
         }
 
-        OpenFile(settings.OutputFile);
+        OpenFile(settings.Value.OutputFile);
     }
+    
     private static void OpenDirectory(string path)
     {
         var directory = Path.GetDirectoryName(path);
@@ -44,7 +47,6 @@ public class Program
 
     private static void OpenFile(string path)
     {
-
         Process.Start(new ProcessStartInfo
         {
             FileName = path,

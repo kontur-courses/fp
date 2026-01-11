@@ -29,13 +29,13 @@ public class WordNormalizerTests
     }
 
     [Test]
-    public void Normalize_ShouldReturnEmpty_ForNullOrWhitespace()
+    public void Normalize_ShouldFail_ForNullOrWhitespace()
     {
         var normalizer = new WordNormalizer();
 
         var result = normalizer.Normalize("   ");
 
-        result.IsSuccess.Should().BeTrue();
-        result.Value.Should().BeEmpty();
+        result.IsSuccess.Should().BeFalse();
+        result.Value.Should().BeNull();
     }
 }

@@ -9,7 +9,7 @@ public class WordsSettings
     
     public WordsSettings()
     {
-        var dictsFolder = "dicts";
+        const string dictsFolder = "dicts";
 
         StopWordsFilePath = "stopwords.txt";
         StopWordsFilePath = Path.Combine("stopwords.txt");

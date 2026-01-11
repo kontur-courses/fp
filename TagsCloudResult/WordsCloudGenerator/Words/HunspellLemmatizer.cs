@@ -59,7 +59,6 @@ public class HunspellLemmatizer : ILemmatizer
         });
             
         return Result<string>.Ok(result);
-        
     }
 
     public void Dispose()

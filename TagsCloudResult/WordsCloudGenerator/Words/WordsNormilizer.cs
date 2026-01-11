@@ -10,7 +10,10 @@ public partial class WordNormalizer : IWordNormalizer
 
     public Result<string> Normalize(string word)
     {
-        if (string.IsNullOrWhiteSpace(word) || word.Length < WordsSettings.MinWordLength)
+        if (string.IsNullOrWhiteSpace(word))
+            return Result<string>.Fail("Word is empty or whitespace");
+
+        if (word.Length < WordsSettings.MinWordLength)
             return Result<string>.Ok(string.Empty);
 
         var normalized = CleaningRegex

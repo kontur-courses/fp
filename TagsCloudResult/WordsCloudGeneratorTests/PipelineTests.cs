@@ -36,6 +36,7 @@ public class PipelineTests
         var layouter = new RectangularCloudLayouter(new Size(600, 400), padding: 5);
         var visualizer = new CloudVisualizer();
         var fontRange = new FontSizeRange(20, 50);
+        var imageSaver = new ImageFileSaver();
         var visualizationSettings = new VisualizationSettings
         {
             ImageSize = new Size(600, 400),
@@ -46,12 +47,14 @@ public class PipelineTests
         var readResult = reader.ReadWords(inputFile);
         var processResult = processor.ProcessWords(readResult.Value);
         var layoutResult = layouter.LayoutCloud(processResult.Value, fontRange);
-        var saveResult = visualizer.SaveToFile(layoutResult.Value, visualizationSettings, outputFile);
+        var visualizationResult = visualizer.Visualize(layoutResult.Value, visualizationSettings);
+        var imageSaveResult = imageSaver.Save(visualizationResult.Value, outputFile);
 
         readResult.IsSuccess.Should().BeTrue();
         processResult.IsSuccess.Should().BeTrue();
         layoutResult.IsSuccess.Should().BeTrue();
-        saveResult.IsSuccess.Should().BeTrue();
+        visualizationResult.IsSuccess.Should().BeTrue();
+        imageSaveResult.IsSuccess.Should().BeTrue();
         File.Exists(outputFile).Should().BeTrue();
     }
 }

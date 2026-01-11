@@ -1,7 +1,6 @@
-﻿using System.Diagnostics;
-using System.Drawing;
-using WordsCloudGenerator;
+﻿using System.Drawing;
 using WordsCloudGenerator.layout;
+using WordsCloudGenerator.models;
 
 namespace ConsoleAppWordsCloud;
 
@@ -9,7 +8,7 @@ public sealed class ConsoleSettingsUI
 {
     private readonly ConsoleCloudSettings settings = new();
 
-    public ConsoleCloudSettings Run()
+    public Result<ConsoleCloudSettings> Run()
     {
         while (true)
         {
@@ -33,10 +32,10 @@ public sealed class ConsoleSettingsUI
                 case "10": SetExcludedWordsFile(); break;
 
                 case "G":
-                    return settings;
+                    return Result<ConsoleCloudSettings>.Ok(settings);
 
                 case "Q":
-                    return null;
+                    return Result<ConsoleCloudSettings>.Fail("Cancelled by user");
             }
         }
     }
@@ -81,6 +80,7 @@ public sealed class ConsoleSettingsUI
 
         settings.InputFile = path;
     }
+    
     private void SetOutputFile()
     {
         Console.Write("\nВведите путь для сохранения (png): ");
@@ -91,6 +91,7 @@ public sealed class ConsoleSettingsUI
 
         settings.OutputFile = path;
     }
+    
     private void SetFontRange()
     {
         Console.Write("\nМинимальный размер шрифта: ");
@@ -104,6 +105,7 @@ public sealed class ConsoleSettingsUI
         settings.MinFontSize = min;
         settings.MaxFontSize = max;
     }
+    
     private void SetBackground()
     {
         Console.WriteLine("\nВведите цвет фона (Black, White, #112233)");
@@ -117,6 +119,7 @@ public sealed class ConsoleSettingsUI
         if (color.HasValue)
             settings.Background = color.Value;
     }
+    
     private void SetFontFamily()
     {
         Console.Write("\nВведите название шрифта (например: Arial, Times New Roman): ");
@@ -127,6 +130,7 @@ public sealed class ConsoleSettingsUI
 
         settings.FontFamily = font;
     }
+    
     private void SetPadding()
     {
         Console.Write("\nВведите padding (>= 0): ");

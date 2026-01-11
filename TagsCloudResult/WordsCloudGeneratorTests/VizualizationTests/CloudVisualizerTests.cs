@@ -91,6 +91,7 @@ public class CloudVisualizerTests
     public void SaveToFile_ShouldCreateDirectoryAndSaveFile()
     {
         var visualizer = new CloudVisualizer();
+        var imageSaver = new ImageFileSaver();
         var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
         var filePath = Path.Combine(tempDir, "cloud.png");
 
@@ -108,8 +109,10 @@ public class CloudVisualizerTests
             ImageSize = new Size(300, 200)
         };
 
-        var result = visualizer.SaveToFile(elements, settings, filePath);
+        var visualizeResult = visualizer.Visualize(elements, settings);
+        var result = imageSaver.Save(visualizeResult.Value, filePath);
 
+        visualizeResult.IsSuccess.Should().BeTrue();
         result.IsSuccess.Should().BeTrue();
         Directory.Exists(tempDir).Should().BeTrue();
         File.Exists(filePath).Should().BeTrue();

@@ -1,17 +1,17 @@
 ﻿using System.Drawing;
+using System.Runtime.Versioning;
 using WordsCloudGenerator.layout;
 using WordsCloudGenerator.models;
 using WordsCloudGenerator.visualization;
 using WordsCloudGenerator.Words;
 using WordsCloudGenerator.Words.WordsInterfaces;
-
 namespace WordsCloudGenerator;
 
 public class CloudGenerator : ICloudGenerator
 {
     private readonly IFileReader fileReader;
     private readonly ICloudElementsBuilder cloudElementsBuilder;
-    private ICloudLayouterFactory layouterFactory;
+    private readonly ICloudLayouterFactory layouterFactory;
     private readonly ICloudVisualizer visualizer;
     private readonly IImageSaver imageSaver;
 
@@ -106,7 +106,8 @@ public class CloudGenerator : ICloudGenerator
         layoutSettings.LayoutType = layoutType;
         return this;
     }
-
+    
+    [SupportedOSPlatform("windows")]
     public Result Generate()
     {
         if (string.IsNullOrWhiteSpace(inputFile))

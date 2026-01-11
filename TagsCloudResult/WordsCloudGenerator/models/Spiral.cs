@@ -2,7 +2,7 @@
 
 namespace WordsCloudGenerator.models;
 
-public class Spiral :  IPointProvider
+public class Spiral
 {
     private readonly Point center;
     private double currentAngle;
