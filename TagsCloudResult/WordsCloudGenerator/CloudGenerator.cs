@@ -19,7 +19,7 @@ public class CloudGenerator : ICloudGenerator
     private readonly LayoutSettings layoutSettings;
     private readonly VisualizationSettings visualizationSettings;
 
-    private string inputFile;
+    private string? inputFile;
     private string outputFile = "cloud.png";
 
     public CloudGenerator(

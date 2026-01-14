@@ -4,7 +4,7 @@ using WordsCloudGenerator;
 
 namespace ConsoleAppWordsCloud;
 
-public class Program
+public static class Program
 {
     static void Main()
     {
@@ -13,14 +13,14 @@ public class Program
         using var container = builder.Build();
 
         var ui = new ConsoleSettingsUI();
-        var settings = ui.Run();
-        
-        if (!settings.IsSuccess) return;
+        var settingsResult = ui.Run();
+        var settings = settingsResult.Value;
+        if (!settingsResult.IsSuccess) return;
         
         var generator = container.Resolve<ICloudGenerator>();
         var client = new CloudGenerationClient(generator);
 
-        var result = client.Generate(settings.Value);
+        var result = client.Generate(settings);
 
         if (!result.IsSuccess)
         {
@@ -29,7 +29,7 @@ public class Program
             return;
         }
 
-        OpenFile(settings.Value.OutputFile);
+        OpenFile(settings.OutputFile);
     }
     
     private static void OpenDirectory(string path)

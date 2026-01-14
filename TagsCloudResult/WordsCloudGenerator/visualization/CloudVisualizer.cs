@@ -49,37 +49,24 @@ public class CloudVisualizer : ICloudVisualizer
             }
             
             var bitmap = new Bitmap(imageSize.Width, imageSize.Height);
-            Graphics g = null;
-            
-            try
+
+            using var g = Graphics.FromImage(bitmap);
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            g.Clear(settings.BackgroundColor);
+
+            var shiftResult = ShiftElementsToCanvas(elements, settings.Padding);
+            if (!shiftResult.IsSuccess)
             {
-                g = Graphics.FromImage(bitmap);
-                
-                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-                g.Clear(settings.BackgroundColor);
-                
-                var shiftResult = ShiftElementsToCanvas(elements, settings.Padding);
-                if (!shiftResult.IsSuccess)
-                {
-                    bitmap.Dispose();
-                    return Result<Bitmap>.Fail(shiftResult.Error);
-                }
-                
-                var shiftedElements = shiftResult.Value;
-                
-                var drawResult = DrawElements(g, shiftedElements, settings);
-                if (!drawResult.IsSuccess)
-                {
-                    bitmap.Dispose();
-                    return Result<Bitmap>.Fail(drawResult.Error);
-                }
+                bitmap.Dispose();
+                return Result<Bitmap>.Fail(shiftResult.Error);
             }
-            finally
-            {
-                g?.Dispose();
-            }
-            
-            return Result<Bitmap>.Ok(bitmap);
+
+            var shiftedElements = shiftResult.Value;
+            var drawResult = DrawElements(g, shiftedElements, settings);
+
+            if (drawResult.IsSuccess) return Result<Bitmap>.Ok(bitmap);
+            bitmap.Dispose();
+            return Result<Bitmap>.Fail(drawResult.Error);
         }
         catch (ArgumentException ex)
         {
@@ -96,31 +83,24 @@ public class CloudVisualizer : ICloudVisualizer
         if (padding is < 0 or > 1000)
             return Result<Size>.Fail("Invalid padding value. Padding must be from 0 to 1000");
         
-        try
-        {
-            var shiftedResult = ShiftElementsToCanvas(elements, padding);
-            if (!shiftedResult.IsSuccess)
-                return Result<Size>.Fail(shiftedResult.Error);
+        var shiftedResult = ShiftElementsToCanvas(elements, padding);
+        if (!shiftedResult.IsSuccess)
+            return Result<Size>.Fail(shiftedResult.Error);
                 
-            var shifted = shiftedResult.Value;
+        var shifted = shiftedResult.Value;
             
-            if (shifted.Count == 0)
-                return Result<Size>.Ok(new Size(800, 600));
+        if (shifted.Count == 0)
+            return Result<Size>.Ok(new Size(800, 600));
             
-            var maxX = shifted.Max(e => e.Rectangle.Right);
-            var maxY = shifted.Max(e => e.Rectangle.Bottom);
+        var maxX = shifted.Max(e => e.Rectangle.Right);
+        var maxY = shifted.Max(e => e.Rectangle.Bottom);
             
-            if (maxX > int.MaxValue - padding || maxY > int.MaxValue - padding)
-                return Result<Size>.Fail("Image size would be too large");
+        if (maxX > int.MaxValue - padding || maxY > int.MaxValue - padding)
+            return Result<Size>.Fail("Image size would be too large");
             
-            return Result<Size>.Ok(new Size(
-                Math.Max(maxX + padding, 400),
-                Math.Max(maxY + padding, 200)));
-        }
-        catch (Exception ex)
-        {
-            return Result<Size>.Fail($"Failed to calculate image size: {ex.Message}");
-        }
+        return Result<Size>.Ok(new Size(
+            Math.Max(maxX + padding, 400),
+            Math.Max(maxY + padding, 200)));
     }
     
     private Result<List<CloudElement>> ShiftElementsToCanvas(
@@ -132,48 +112,39 @@ public class CloudVisualizer : ICloudVisualizer
         
         if (padding is < 0 or > 1000)
             return Result<List<CloudElement>>.Fail("Invalid padding value");
+        
+        var shifted = new List<CloudElement>();
             
-        try
+        var minX = elements.Min(e => e.Rectangle.Left);
+        var minY = elements.Min(e => e.Rectangle.Top);
+            
+        var shiftX = padding - minX;
+        var shiftY = padding - minY;
+            
+        foreach (var element in elements)
         {
-            var shifted = new List<CloudElement>();
-            
-            var minX = elements.Min(e => e.Rectangle.Left);
-            var minY = elements.Min(e => e.Rectangle.Top);
-            
-            var shiftX = padding - minX;
-            var shiftY = padding - minY;
-            
-            foreach (var element in elements)
-            {
-                var newX = element.Rectangle.X + shiftX;
-                var newY = element.Rectangle.Y + shiftY;
+            var newX = element.Rectangle.X + shiftX;
+            var newY = element.Rectangle.Y + shiftY;
                 
-                if (newX < int.MinValue + 1000 || newX > int.MaxValue - 1000 ||
-                    newY < int.MinValue + 1000 || newY > int.MaxValue - 1000)
-                {
-                    return Result<List<CloudElement>>.Fail("Coordinate overflow after shift");
-                }
-            }
-            
-            foreach (var element in elements)
+            if (newX < int.MinValue + 1000 || newX > int.MaxValue - 1000 ||
+                newY < int.MinValue + 1000 || newY > int.MaxValue - 1000)
             {
-                var shiftedElement = new CloudElement(element.Word, element.Frequency)
-                {
-                    Rectangle = element.Rectangle with { X = element.Rectangle.X + shiftX, Y = element.Rectangle.Y + shiftY },
-                    FontSize = element.FontSize,
-                    Color = element.Color,
-                    FontFamily = element.FontFamily
-                };
-                
-                shifted.Add(shiftedElement);
+                return Result<List<CloudElement>>.Fail("Coordinate overflow after shift");
             }
-            
-            return Result<List<CloudElement>>.Ok(shifted);
         }
-        catch (Exception ex)
+            
+        foreach (var element in elements)
         {
-            return Result<List<CloudElement>>.Fail($"Failed to shift elements: {ex.Message}");
+            var shiftedElement = new CloudElement(element.Word, element.Frequency)
+            {
+                Rectangle = element.Rectangle with { X = element.Rectangle.X + shiftX, Y = element.Rectangle.Y + shiftY },
+                FontSize = element.FontSize,
+                Color = element.Color,
+                FontFamily = element.FontFamily
+            };
+            shifted.Add(shiftedElement);
         }
+        return Result<List<CloudElement>>.Ok(shifted);
     }
     
     private Result DrawElements(
