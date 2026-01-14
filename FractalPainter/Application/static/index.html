@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FractalPainting</title>
+    <style>
+        body {
+            margin: 0;
+        }
+
+        .topbar {
+            display: flex;
+            background: rgb(240, 240, 240);
+        }
+
+        .dropbtn {
+            color: black;
+            padding: 8px;
+            font-size: 16px;
+            border: none;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f1f1f1;
+            min-width: 160px;
+            box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 6px 8px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #ddd;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown:hover .dropbtn {
+            background-color: rgb(213, 213, 213);
+        }
+
+        .canvas {
+            border: 1px solid black;
+        }
+
+        .settings-modal {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            background: #dcdcdc;
+        }
+
+        .property-grid {
+            border-collapse: collapse;
+            padding: 16px;
+        }
+
+        .property-row {
+            border: 1px black solid;
+        }
+
+        .property-cell {
+            width: 150px;
+        }
+
+        .property-btn {
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <!--    <div class="dropdown">-->
+    <!--        <button class="dropbtn">Файл</button>-->
+    <!--        <div class="dropdown-content">-->
+    <!--            <a href="#">Link 1</a>-->
+    <!--            <a href="#">Link 2</a>-->
+    <!--            <a href="#">Link 3</a>-->
+    <!--        </div>-->
+    <!--    </div>-->
+
+    <div class="dropdown">
+        <button class="dropbtn">Фракталы</button>
+        <div class="dropdown-content">
+            <a href="#" id="dragon-fractal-btn">Дракон</a>
+            <a href="#" id="koch-fractal-btn">Кривая Коха</a>
+        </div>
+    </div>
+
+    <div class="dropdown">
+        <button class="dropbtn">Настройки</button>
+        <div class="dropdown-content">
+            <a href="#" id="image-settings-btn">Изображение</a>
+            <a href="#" id="palette-settings-btn">Палитра</a>
+        </div>
+    </div>
+</nav>
+
+<div class="settings-modal hidden" id="image-setting-modal">
+    <div class="modal-body">
+        <table class="property-grid">
+            <tr class="property-row">
+                <td class="property-cell"><span>Width</span></td>
+                <td class="property-cell"><label><input type="number" id="width-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>Height</span></td>
+                <td class="property-cell"><label><input type="number" id="height-property"/></label></td>
+            </tr>
+        </table>
+        <button id="image-setting-btn" class="property-btn">OK</button>
+    </div>
+</div>
+
+<div class="settings-modal hidden" id="error-modal">
+    <div class="modal-body">
+        Error Occured
+        <span id="error-message">The log table has overflowed. - Record "Log record number 5" was not logged.</span>
+        <button id="error-setting-btn" class="property-btn">OK</button>
+    </div>
+</div>
+
+<div class="settings-modal hidden" id="palette-setting-modal">
+    <div class="modal-body">
+        <table class="property-grid">
+            <tr class="property-row">
+                <td class="property-cell"><span>BackgroundColor</span></td>
+                <td class="property-cell"><label><input type="color" id="background-color-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>PrimaryColor</span></td>
+                <td class="property-cell"><label><input type="color" id="primary-color-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>SecondaryColor</span></td>
+                <td class="property-cell"><label><input type="color" id="secondary-color-property"/></label></td>
+            </tr>
+        </table>
+        <button id="palette-setting-btn" class="property-btn">OK</button>
+    </div>
+</div>
+
+<div class="settings-modal hidden" id="dragon-fractal-setting-modal">
+    <div class="modal-body">
+        <table class="property-grid">
+            <tr class="property-row">
+                <td class="property-cell"><span>Angle1</span></td>
+                <td class="property-cell"><label><input type="number" step="any" id="angle1-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>Angle2</span></td>
+                <td class="property-cell"><label><input type="number" step="any" id="angle2-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>Scale</span></td>
+                <td class="property-cell"><label><input type="number" step="any" id="scale-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>ShiftX</span></td>
+                <td class="property-cell"><label><input type="number" step="any" id="shiftx-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>ShiftY</span></td>
+                <td class="property-cell"><label><input type="number" step="any" id="shifty-property"/></label></td>
+            </tr>
+
+            <tr class="property-row">
+                <td class="property-cell"><span>IterationsCount</span></td>
+                <td class="property-cell"><label><input type="number" step="1" id="iterations-count-property"/></label>
+                </td>
+            </tr>
+        </table>
+        <button id="dragon-fractal-setting-btn" class="property-btn">OK</button>
+    </div>
+</div>
+
+<canvas class="canvas">
+
+</canvas>
+
+</body>
+
+<script>
+    const errorModal = document.querySelector("#error-modal");
+    const errorSpan = document.querySelector("#error-message");
+    const errorBtn = document.querySelector("#error-setting-btn")
+
+    const showErrorModal = (errorMessage) => {
+        errorSpan.innerHTML = errorMessage;
+        errorModal.classList.remove("hidden");
+    }
+
+    const closeErrorModal = () => {
+        errorModal.classList.add("hidden");
+    }
+
+    errorBtn.addEventListener("click", function (e) {
+        closeErrorModal();
+    });
+
+    const get = async (url) => {
+        try {
+            const response = await fetch(url, {
+                method: "GET", credentials: "same-origin",
+            });
+
+            if (response.ok) {
+                return response.json();
+            }
+
+            showErrorModal(await response.text());
+        } catch (error) {
+            showErrorModal(await error.text());
+        }
+    }
+
+    const put = async (url, obj) => {
+        try {
+            const response = await fetch(url, {
+                method: "PUT", credentials: "same-origin",
+                body: JSON.stringify(obj)
+            });
+
+            if (response.ok) {
+                return response.json();
+            }
+
+            showErrorModal(await response.text());
+        } catch (error) {
+            showErrorModal(await error.text());
+        }
+    }
+
+    const post = async (url, obj) => {
+        try {
+            const response = await fetch(url, {
+                method: "POST", credentials: "same-origin",
+                body: JSON.stringify(obj)
+            });
+            if (response.ok) {
+                return response.json();
+            }
+
+            showErrorModal(await response.text());
+        } catch (error) {
+            showErrorModal(await error.text());
+        }
+    }
+
+
+    const imageSettingsModal = document.querySelector("#image-setting-modal");
+    const heightPropertyInput = document.querySelector("#height-property");
+    const widthPropertyInput = document.querySelector("#width-property");
+    const imagePropertyBtn = document.querySelector("#image-setting-btn");
+
+    const paletteSettingsModal = document.querySelector("#palette-setting-modal");
+    const backgroundColorInput = document.querySelector("#background-color-property");
+    const primaryColorInput = document.querySelector("#primary-color-property");
+    const secondaryColorInput = document.querySelector("#secondary-color-property");
+    const palettePropertyBtn = document.querySelector("#palette-setting-btn");
+
+
+    const canvas = document.querySelector(".canvas");
+    const ctx = canvas.getContext("2d");
+
+    const draw = (figures) => {
+        for (let figure of figures) {
+            if (figure.Type === "Line") {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgb(${figure.Color.R},${figure.Color.G},${figure.Color.B})`
+                ctx.moveTo(figure.Begin.X, figure.Begin.Y);
+                ctx.lineTo(figure.End.X, figure.End.Y);
+                ctx.stroke();
+            }
+
+            if (figure.Type === "Rectangle") {
+                ctx.fillStyle = `rgb(${figure.Color.R},${figure.Color.G},${figure.Color.B})`
+                ctx.fillRect(figure.Begin.X, figure.Begin.Y, figure.Width, figure.Height);
+            }
+        }
+    }
+
+    const componentToHex = (c) => {
+        const hex = c.toString(16);
+        return hex.length === 1 ? "0" + hex : hex;
+    }
+
+    const rgbToHex = (r, g, b) => {
+        return "#" + componentToHex(r) + componentToHex(g) + componentToHex(b);
+    }
+
+    function hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            R: parseInt(result[1], 16),
+            G: parseInt(result[2], 16),
+            B: parseInt(result[3], 16)
+        } : null;
+    }
+
+    let imageSettings = undefined;
+    let paletteSettings = undefined;
+
+    get("/settings")
+        .then(response => {
+            imageSettings = response;
+            canvas.width = imageSettings.Width;
+            canvas.height = imageSettings.Height;
+            widthPropertyInput.value = imageSettings.Width;
+            heightPropertyInput.value = imageSettings.Height;
+        })
+        .catch(error => {
+            if (error.Message) {
+                showErrorModal(error.Message);
+            }
+        });
+
+    get("/palette")
+        .then(response => {
+            paletteSettings = response;
+            backgroundColorInput.value = rgbToHex(paletteSettings.BackgroundColor.R, paletteSettings.BackgroundColor.G, paletteSettings.BackgroundColor.B);
+            primaryColorInput.value = rgbToHex(paletteSettings.PrimaryColor.R, paletteSettings.PrimaryColor.G, paletteSettings.PrimaryColor.B);
+            secondaryColorInput.value = rgbToHex(paletteSettings.SecondaryColor.R, paletteSettings.SecondaryColor.G, paletteSettings.SecondaryColor.B);
+        })
+        .catch(error => {
+            if (error.Message) {
+                showErrorModal(error.Message);
+            }
+        });
+
+    const kochFractalBtn = document.querySelector("#koch-fractal-btn");
+    kochFractalBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        post("/kochFractal")
+            .then(figures => draw(figures))
+            .catch(error => {
+                if (error.Message) {
+                    showErrorModal(error.Message);
+                }
+            });
+    });
+
+    const closePaletteSettingModal = () => {
+        paletteSettingsModal.classList.add("hidden")
+    }
+
+    const openPaletteSettingModal = () => {
+        paletteSettingsModal.classList.remove("hidden");
+    }
+
+    const updatePaletteSettings = () => {
+        closePaletteSettingModal();
+        paletteSettings.BackgroundColor = hexToRgb(backgroundColorInput.value);
+        paletteSettings.PrimaryColor = hexToRgb(primaryColorInput.value);
+        paletteSettings.SecondaryColor = hexToRgb(secondaryColorInput.value);
+
+        put("/palette", paletteSettings)
+            .catch(error => {
+                if (error.Message) {
+                    showErrorModal(error.Message);
+                }
+            });
+    }
+
+    paletteSettingsModal.addEventListener("click", function (e) {
+        if (e.target !== paletteSettingsModal) {
+            return;
+        }
+        updatePaletteSettings();
+    });
+
+    palettePropertyBtn.addEventListener("click", function (_) {
+        updatePaletteSettings();
+    });
+
+    const paletteSettingsBtn = document.querySelector("#palette-settings-btn");
+    paletteSettingsBtn.addEventListener("click", (_) => openPaletteSettingModal());
+
+    const closeImageSettingModal = () => {
+        imageSettingsModal.classList.add("hidden");
+    }
+
+    const openImageSettingModal = () => {
+        imageSettingsModal.classList.remove("hidden");
+    }
+
+    const updateImageSettings = () => {
+        closeImageSettingModal();
+        imageSettings.Width = Number(widthPropertyInput.value);
+        imageSettings.Height = Number(heightPropertyInput.value);
+        canvas.width = imageSettings.Width;
+        canvas.height = imageSettings.Height;
+
+        put("/settings", imageSettings)
+            .catch(error => {
+                if (error.Message) {
+                    showErrorModal(error.Message);
+                }
+            });
+    }
+
+    imageSettingsModal.addEventListener("click", function (e) {
+        if (e.target !== imageSettingsModal) {
+            return;
+        }
+        updateImageSettings();
+    });
+
+    imagePropertyBtn.addEventListener("click", function (_) {
+        updateImageSettings();
+    });
+
+    const imageSettingsBtn = document.querySelector("#image-settings-btn");
+    imageSettingsBtn.addEventListener("click", (_) => openImageSettingModal());
+
+    const dragonFractalSettings = {
+        Angle1: Math.random() / 2 + 0.5,
+        Angle2: 3 * (Math.random() / 2 + 0.5),
+        ShiftX: 1,
+        ShiftY: 0,
+        Scale: (1 / Math.sqrt(2) + (Math.random() - 0.5) / 10),
+        IterationsCount: 20000
+    }
+
+    const dragonFractalSettingsModal = document.querySelector("#dragon-fractal-setting-modal");
+    const angle1PropertyInput = document.querySelector("#angle1-property");
+    const angle2PropertyInput = document.querySelector("#angle2-property");
+    const shiftXPropertyInput = document.querySelector("#shiftx-property");
+    const shiftYPropertyInput = document.querySelector("#shifty-property");
+    const scalePropertyInput = document.querySelector("#scale-property");
+    const iterationsCountPropertyInput = document.querySelector("#iterations-count-property");
+    const dragonFractalSettingsBtn = document.querySelector("#dragon-fractal-setting-btn");
+
+    angle1PropertyInput.value = dragonFractalSettings.Angle1;
+    angle2PropertyInput.value = dragonFractalSettings.Angle2;
+    shiftXPropertyInput.value = dragonFractalSettings.ShiftX;
+    shiftYPropertyInput.value = dragonFractalSettings.ShiftY;
+    scalePropertyInput.value = dragonFractalSettings.Scale;
+    iterationsCountPropertyInput.value = dragonFractalSettings.IterationsCount;
+
+    const closeDragonFractalSettingModal = () => {
+        dragonFractalSettingsModal.classList.add("hidden");
+    }
+
+    const openDragonFractalSettingModal = () => {
+        dragonFractalSettingsModal.classList.remove("hidden");
+    }
+
+    const dragonFractalButton = document.querySelector("#dragon-fractal-btn");
+    dragonFractalButton.addEventListener("click", function (_) {
+        openDragonFractalSettingModal();
+    });
+
+    const drawDragonFractal = () => {
+        closeDragonFractalSettingModal();
+        dragonFractalSettings.Angle1 = Number(angle1PropertyInput.value);
+        dragonFractalSettings.Angle2 = Number(angle2PropertyInput.value);
+        dragonFractalSettings.ShiftX = Number(shiftXPropertyInput.value);
+        dragonFractalSettings.ShiftY = Number(shiftYPropertyInput.value);
+        dragonFractalSettings.Scale = Number(scalePropertyInput.value);
+        dragonFractalSettings.IterationsCount = Number(iterationsCountPropertyInput.value);
+
+        post("/dragonFractal", dragonFractalSettings)
+            .then(figures => draw(figures))
+            .catch(error => {
+                if (error.Message) {
+                    showErrorModal(error.Message);
+                }
+            });
+    }
+
+    dragonFractalSettingsModal.addEventListener("click", function (e) {
+        if (e.target !== dragonFractalSettingsModal) {
+            return;
+        }
+        drawDragonFractal();
+    });
+
+    dragonFractalSettingsBtn.addEventListener("click", function (_) {
+        drawDragonFractal();
+    });
+</script>
+</html>
