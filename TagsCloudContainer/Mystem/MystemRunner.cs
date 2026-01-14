@@ -35,7 +35,7 @@ public class MystemRunner : IMystemRunner
         var error = process.StandardError.ReadToEnd();
         process.WaitForExit();
         if (process.ExitCode != 0)
-            return Result<string>.Failure($"MyStem завершился с ошибкой: {error}");
+            return Result<string>.Failure($"MyStem завершился с ошибкой: {error}, обратитесь в поддержку support_kontur@gmail.com");
 
         return Result<string>.Success(output);
     }

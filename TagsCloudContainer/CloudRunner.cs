@@ -32,8 +32,9 @@ public class CloudRunner
         var readerResult = readerFactory.GetReader(appSettings.WordsFilePath);
         if (!readerResult.IsSuccess)
             return Result<string>.Failure(readerResult.ErrorMessage);
-        var text = readerResult.Value.ReadAllText(appSettings.WordsFilePath);
-        var result = textProcessor.Process(text);
+        var textResult = readerResult.Value.ReadAllText(appSettings.WordsFilePath);
+        if (!textResult.IsSuccess) return Result<string>.Failure(textResult.ErrorMessage);
+        var result = textProcessor.Process(textResult.Value);
         if (!result.IsSuccess) return Result<string>.Failure(result.ErrorMessage);
         
         var placesWords = result.Value;

@@ -2,7 +2,7 @@
 
 public class SettingsValidator
 {
-    public Result<bool> Validate(AppSettings settings)
+    public Result Validate(AppSettings settings)
     {
         var errors = new List<string>();
 
@@ -32,9 +32,9 @@ public class SettingsValidator
         if (errors.Count > 0)
         {
             var combinedError = "Обнаружены ошибки в настройках:\n" + string.Join("\n", errors.Select(e => "- " + e));
-            return Result<bool>.Failure(combinedError);
+            return Result.Failure(combinedError);
         }
 
-        return Result<bool>.Success(true);
+        return Result.Success();
     }
 }

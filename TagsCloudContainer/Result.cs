@@ -1,21 +1,37 @@
 ﻿namespace TagsCloudContainer;
 
-public struct Result<T>
+public class Result
+{
+    public string ErrorMessage { get; }
+    public bool IsSuccess => ErrorMessage == null;
+    protected Result(string error) => ErrorMessage = error;
+    public static Result Success() => new Result(null);
+    public static Result Failure(string error) => new Result(error);
+}
+
+
+public class Result<T> : Result
 {
     public T Value { get; }
     public string ErrorMessage { get; }
     public bool IsSuccess => ErrorMessage == null;
     
-    public Result(T value, string? errorMessage)
+    protected Result(T? value, string? error) : base(error)
     {
         Value = value;
-        ErrorMessage = errorMessage;
     }
     public static Result<T> Success(T value) => new(value, null);
     public static Result<T> Failure(string errorMessage) => new(default, errorMessage);
-    
-    public Result<TNext> Then<TNext>(Func<T, Result<TNext>> nextStep)
+
+    public static Result<T> Of(Func<T> func, string? customError = null)
     {
-        return IsSuccess ? nextStep(Value) : Result<TNext>.Failure(ErrorMessage);
+        try
+        {
+            return Success(func());
+        }
+        catch (Exception e)
+        {
+            return Failure(customError ?? e.Message);
+        }
     }
 }

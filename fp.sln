@@ -1,5 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
+# 
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileSenderRailway", "FileSenderRailway\FileSenderRailway.csproj", "{D979A1EA-516A-46BC-BE6C-8845CA10853D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ErrorHandling", "ErrorHandling\ErrorHandling.csproj", "{66FAF276-533D-4733-AB2E-A9905D678CF6}"
@@ -9,6 +10,14 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Summator", "Samples\Summator\Summator.csproj", "{C33F3A5E-A1ED-4657-9B35-968A4CB23AA1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwaysGameOfLife", "Samples\ConwaysGameOfLife\ConwaysGameOfLife.csproj", "{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "di", "FractalPainter\di.csproj", "{51A7BCDC-37BE-4FAA-B077-ADEAB840BFD6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainer", "TagsCloudContainer\TagsCloudContainer.csproj", "{7C68710B-D67E-4D05-AECE-84DCDB1E6ACD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainerTest", "TagsCloudContainerTest\TagsCloudContainerTest.csproj", "{655E62F7-20EE-44E4-A117-2604CEDD921C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagCloudGUI", "TagCloudGUI\TagCloudGUI.csproj", "{98951206-EEE9-48F8-A0DC-4B3E23C9D251}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,6 +41,22 @@ Global
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51A7BCDC-37BE-4FAA-B077-ADEAB840BFD6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51A7BCDC-37BE-4FAA-B077-ADEAB840BFD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51A7BCDC-37BE-4FAA-B077-ADEAB840BFD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51A7BCDC-37BE-4FAA-B077-ADEAB840BFD6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C68710B-D67E-4D05-AECE-84DCDB1E6ACD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C68710B-D67E-4D05-AECE-84DCDB1E6ACD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C68710B-D67E-4D05-AECE-84DCDB1E6ACD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C68710B-D67E-4D05-AECE-84DCDB1E6ACD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{655E62F7-20EE-44E4-A117-2604CEDD921C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{655E62F7-20EE-44E4-A117-2604CEDD921C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{655E62F7-20EE-44E4-A117-2604CEDD921C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{655E62F7-20EE-44E4-A117-2604CEDD921C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98951206-EEE9-48F8-A0DC-4B3E23C9D251}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98951206-EEE9-48F8-A0DC-4B3E23C9D251}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98951206-EEE9-48F8-A0DC-4B3E23C9D251}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98951206-EEE9-48F8-A0DC-4B3E23C9D251}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C33F3A5E-A1ED-4657-9B35-968A4CB23AA1} = {754C1CC8-A8B6-46C6-B35C-8A43B80111A0}

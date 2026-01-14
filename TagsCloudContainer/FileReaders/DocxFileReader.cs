@@ -7,16 +7,22 @@ namespace TagsCloudContainer.FileReaders;
 
 public class DocxFileReader : IFileReader
 {
-    public string ReadAllText(string filePath)
+    public Result<string> ReadAllText(string filePath)
     {
-        using (WordprocessingDocument doc = WordprocessingDocument.Open(filePath, true))
+        return Result<string>.Of(() =>
         {
-            var body = doc.MainDocumentPart?.Document.Body;
-            var sb = new StringBuilder();
+            using (WordprocessingDocument doc = WordprocessingDocument.Open(filePath, true))
+            {
+                var body = doc.MainDocumentPart?.Document.Body;
+                if (body == null)
+                    return string.Empty;
 
-            foreach (var part in body) sb.Append(part.InnerText + '\n');
-            return sb.ToString();
-        }
-        
+                var sb = new StringBuilder();
+
+                foreach (var part in body) sb.Append(part.InnerText + '\n');
+                return sb.ToString();
+            }
+        }, $"Не удалось прочитать файл {filePath} и " +
+           $"проверьте, что он не занят другой программой и имеет формат .docx");
     }
 }

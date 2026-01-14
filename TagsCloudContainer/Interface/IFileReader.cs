@@ -1,6 +1,8 @@
-﻿namespace TagsCloudVisualization.Interface;
+﻿using TagsCloudContainer;
+
+namespace TagsCloudVisualization.Interface;
 
 public interface IFileReader
 {
-    string ReadAllText(string filePath);
+    Result<string> ReadAllText(string filePath);
 }

@@ -33,7 +33,7 @@ public class TextProcessorTests
     public void Process_CalculatesCorrectFontSize_BasedOnFrequency()
     {
         var fakeFileContent = "cat cat cat dog dog apple";
-        A.CallTo(() => fakeReader.ReadAllText(A<string>.Ignored)).Returns(fakeFileContent);
+        A.CallTo(() => fakeReader.ReadAllText(A<string>.Ignored)).Returns(Result<string>.Success(fakeFileContent));
         var processor = new TextProcessor(settings, fakeFilter);
         processor.Process(fakeFileContent);
         
@@ -50,7 +50,7 @@ public class TextProcessorTests
     public void Process_CalculatesCorrectFontSize_WhenSameFrequency()
     {
         var fakeFileContent = "cat dog apple";
-        A.CallTo(() => fakeReader.ReadAllText(A<string>.Ignored)).Returns(fakeFileContent);
+        A.CallTo(() => fakeReader.ReadAllText(A<string>.Ignored)).Returns(Result<string>.Success(fakeFileContent));
         var processor = new TextProcessor(settings, fakeFilter);
         processor.Process(fakeFileContent);
         
