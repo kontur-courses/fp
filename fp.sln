@@ -10,6 +10,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Summator", "Samples\Summato
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConwaysGameOfLife", "Samples\ConwaysGameOfLife\ConwaysGameOfLife.csproj", "{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainer", "TagsCloudContainer\TagsCloudContainer.csproj", "{E0A99A72-54DE-4F7B-8272-45D9A8F56A64}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TagsCloudContainerTest", "TagsCloudContainerTest\TagsCloudContainerTest.csproj", "{4F89F2B1-F5C0-4096-B8F0-C55E1078211E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,6 +36,14 @@ Global
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4B77EC28-5FB5-4095-B3D7-127F5C488D6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E0A99A72-54DE-4F7B-8272-45D9A8F56A64}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0A99A72-54DE-4F7B-8272-45D9A8F56A64}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0A99A72-54DE-4F7B-8272-45D9A8F56A64}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0A99A72-54DE-4F7B-8272-45D9A8F56A64}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4F89F2B1-F5C0-4096-B8F0-C55E1078211E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F89F2B1-F5C0-4096-B8F0-C55E1078211E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F89F2B1-F5C0-4096-B8F0-C55E1078211E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F89F2B1-F5C0-4096-B8F0-C55E1078211E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C33F3A5E-A1ED-4657-9B35-968A4CB23AA1} = {754C1CC8-A8B6-46C6-B35C-8A43B80111A0}
