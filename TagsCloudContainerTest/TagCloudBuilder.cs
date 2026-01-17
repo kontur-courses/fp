@@ -1,6 +1,4 @@
-﻿using System.Drawing;
-using FluentAssertions;
-using TagsCloudContainer;
+﻿using FluentAssertions;
 using TagsCloudContainer.TagBuilder;
 using TagsCloudContainer.TagsCloudVisualization.CircularCloudLayouter;
 using TagsCloudContainer.TagsCloudVisualization.PointGenerator;
@@ -33,7 +31,7 @@ public class TagCloudBuilderTest
     [Test]
     public void BuildTagCloud_ShouldReturnCorrectCount_WhenValidParameters()
     {
-        var result = _builder.GetTagCloud(_frequency, 3);
+        var result = _builder.GetTagCloud(_frequency, 3).Value;
 
         result.Should().HaveCount(3);
         result[0].word.Should().Be("гарри");
@@ -42,35 +40,37 @@ public class TagCloudBuilderTest
     }
 
     [Test]
-    public void BuildTagCloud_ShouldThrowArgumentException_WhenMaxFontSizeLessThanMin()
+    public void BuildTagCloud_ShouldReturnFailure_WhenMaxFontSizeLessThanMin()
     {
-        var act = () => _builder.GetTagCloud(_frequency, 3, 20, 10);
+        var result = _builder.GetTagCloud(_frequency, 3, 20, 10);
 
-        act.Should().Throw<ArgumentException>()
-            .WithMessage("maxFontSize must be greater than minFontSize");
+        result.IsSuccess.Should().BeFalse("maxFontSize должен быть больше minFontSize");
+        result.Error.Should().Contain("minFontSize");
     }
+
 
     [Test]
-    public void BuildTagCloud_ShouldThrowArgumentException_WhenCountLessZero()
+    public void BuildTagCloud_ShouldReturnFailure_WhenCountLessZero()
     {
-        var act = () => _builder.GetTagCloud(_frequency, -1, 10, 100);
+        var result = _builder.GetTagCloud(_frequency, -1, 10, 100);
 
-        act.Should().Throw<ArgumentException>()
-            .WithMessage("tagCount must be greater than or equal to zero");
+        result.IsSuccess.Should().BeFalse("tagCount не может быть отрицательным");
+        result.Error.Should().Contain("не может быть отрицательным");
     }
+
     
     [Test]
     public void BuildTagCloud_ShouldUseAllWords_WhenTagCountNotSpecified()
     {
         var result = _builder.GetTagCloud(_frequency);
 
-        result.Should().HaveCount(_frequency.Count);
+        result.Value.Should().HaveCount(_frequency.Count);
     }
 
     [Test]
     public void BuildTagCloud_ShouldHaveLargerRectanglesForMoreFrequentWords_WhenDifferentFrequencies()
     {
-        var result = _builder.GetTagCloud(_frequency, 3, 10, 100);
+        var result = _builder.GetTagCloud(_frequency, 3, 10, 100).Value;
 
         var size1 = result[0].rect.Size;
         var size2 = result[1].rect.Size;
@@ -85,7 +85,7 @@ public class TagCloudBuilderTest
     {
         var sameFreq = new Dictionary<string, int> { ["слово1"] = 100, ["слово2"] = 100 };
 
-        var result = _builder.GetTagCloud(sameFreq, 2, 10, 500);
+        var result = _builder.GetTagCloud(sameFreq, 2, 10, 500).Value;
 
         result[0].rect.Width.Should().Be(result[1].rect.Width);
         result[0].rect.Height.Should().Be(result[1].rect.Height);
@@ -96,7 +96,7 @@ public class TagCloudBuilderTest
     {
         var sameFreq = new Dictionary<string, int> { ["короткое"] = 100, ["очень_длинное_слово"] = 100 };
 
-        var result = _builder.GetTagCloud(sameFreq, 2, 10, 500);
+        var result = _builder.GetTagCloud(sameFreq, 2, 10, 500).Value;
 
         var shortWidth = result[0].rect.Width;
         var longWidth = result[1].rect.Width;

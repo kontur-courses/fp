@@ -87,7 +87,7 @@ public class TagCloudService(
                 () => builder.GetTagCloud(frequency, options.TagsCount, options.MinFontSize, options.MaxFontSize),
                 "Ошибка создания тегов"
             )
-            .Then(tagList => tagList.ToArray())
+            .Then(tagList => tagList.Value.ToArray())
             .RefineError("Шрифт не установлен");
     }
 
