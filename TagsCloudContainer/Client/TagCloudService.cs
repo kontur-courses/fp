@@ -34,7 +34,7 @@ public class TagCloudService(
                 () => processor.GetWordsFromFile(inputFile),
                 "Ошибка чтения файла"
             )
-            .Then(wordsList => wordsList.ToArray())
+            .Then(wordsList => wordsList.Value.ToArray())
             .RefineError($"Не удалось прочитать '{inputFile}'");
     }
 

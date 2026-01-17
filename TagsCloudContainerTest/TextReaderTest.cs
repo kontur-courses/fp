@@ -27,7 +27,7 @@ public class TagsTextReaderTest
 
         var words = _textFileProcessor.GetWordsFromFile(filePath);
 
-        words.Should().HaveCount(19);
+        words.Value.Should().HaveCount(19);
     }
 
     [Test]
@@ -37,7 +37,7 @@ public class TagsTextReaderTest
 
         var words = _textFileProcessor.GetWordsFromFile(filePath);
 
-        words.Should().HaveCount(19);
+        words.Value.Should().HaveCount(19);
     }
 
     [Test]
@@ -47,7 +47,7 @@ public class TagsTextReaderTest
 
         var words = _textFileProcessor.GetWordsFromFile(filePath);
 
-        words.Should().HaveCount(19);
+        words.Value.Should().HaveCount(19);
     }
 
     [Test]
@@ -57,7 +57,7 @@ public class TagsTextReaderTest
 
         var words = _textFileProcessor.GetWordsFromFile(filePath);
 
-        words.Should().HaveCount(82516);
+        words.Value.Should().HaveCount(82516);
     }
 
     [Test]
@@ -67,6 +67,6 @@ public class TagsTextReaderTest
 
         var words = _textFileProcessor.GetWordsFromFile(filePath);
 
-        words.Should().HaveCount(63922);
+        words.Value.Should().HaveCount(63922);
     }
 }
