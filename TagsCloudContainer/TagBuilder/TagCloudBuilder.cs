@@ -46,7 +46,7 @@ public class TagCloudBuilder(ICloudLayouter layouter, TagCloudSettings settings)
             var height = (int)Math.Ceiling(textSize.Height);
 
             var rect = layouter.PutNextRectangle(new Size(width, height));
-            result.Add(new Tag(word.Key, rect));
+            result.Add(new Tag(word.Key, rect.Value));
         }
 
         return result;

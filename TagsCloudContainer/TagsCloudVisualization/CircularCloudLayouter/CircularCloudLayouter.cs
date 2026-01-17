@@ -24,38 +24,26 @@ public class CircularCloudLayouter : ICloudLayouter
     }
 
 
-    public Rectangle PutNextRectangle(Size rectangleSize)
+    public Result<Rectangle> PutNextRectangle(Size rectangleSize)
     {
         if (rectangleSize.Width <= 0 || rectangleSize.Height <= 0)
-            throw new ArgumentException("Rectangle size must be positive");
+            return Result.Fail<Rectangle>("Rectangle size must be positive");
 
-        var points = _pointGenerator
-            .GetPoints()
-            .Take(_maxPointsPerRectangle);
-
+        var points = _pointGenerator.GetPoints().Take(_maxPointsPerRectangle);
 
         foreach (var point in points)
         {
-            _candidateRect.Location = point;
-            _candidateRect.Size = rectangleSize;
+            var candidateRect = new Rectangle(point, rectangleSize);
 
-            var hasIntersects = false;
-            for (var i = _rectangles.Count - 1; i >= 0; i--)
-            {
-                if (!_rectangles[i].IntersectsWith(_candidateRect))
-                    continue;
-                hasIntersects = true;
-                break;
-            }
-
-            if (hasIntersects)
+            if (_rectangles.Any(rect => rect.IntersectsWith(candidateRect)))
                 continue;
 
-            var findRect = new Rectangle(point, rectangleSize);
-            _rectangles.Add(findRect);
-            return findRect;
+            _rectangles.Add(candidateRect);
+            return Result.Ok(candidateRect);
         }
 
-        throw new ArgumentException($"Failed to find place for the {_rectangles.Count} rectangle");
+        return Result.Fail<Rectangle>(
+            $"Не удалось разместить прямоугольник {_rectangles.Count + 1} " +
+            $"после поиска {_maxPointsPerRectangle} точек");
     }
 }
