@@ -52,9 +52,11 @@ public class TagCloudService(
                 .AddWordFilter(w => w.Lemma.Length > options.MinWordLength)
                 .Get(words)
             )
-            .Then(lemmatizedWords => lemmatizedWords.ToArray())
+            .Then(lemmatizedWords => lemmatizedWords.Value.ToArray())  
             .RefineError("Ошибка лемматизации");
     }
+
+
 
     private static Result<Dictionary<string, int>> CalculateFrequency(
         string[] processedWords,

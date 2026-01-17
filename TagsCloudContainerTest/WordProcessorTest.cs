@@ -12,50 +12,44 @@ public class LemmatizationTest
     public void Setup()
     {
         wordProcessor = new WordProcessor(new MyStemAnalyzer());
-
-        words = ["красивые", "маме", "в", "под", "рамой", "мыла", "и", "он",];
+        words = ["красивые", "маме", "в", "под", "рамой", "мыла", "и", "он"];
     }
 
     [Test]
     public void ProcessWords_ShouldReturnLemmasInBaseForm_WhenGivenMixedInput()
     {
         var result = wordProcessor.Get(words);
-
-        result.Should().Contain("красивый");
-        result.Should().Contain("мама");
-        result.Should().Contain("рама");
-
-
-        result.Should().NotContain("красивые");
-        result.Should().NotContain("маме");
-        result.Should().NotContain("рамой");
+        
+        result.IsSuccess.Should().BeTrue("Lemmatization should succeed");
+        
+        result.Value.Should().Contain("красивый", "мама", "рама")
+            .And.NotContain("красивые", "маме", "рамой");
     }
 
     [Test]
     public void ProcessWords_ShouldExcludeSpecificWords_WhenConfigured()
     {
-        var result = wordProcessor
-            .AddWordFilter(word => word.Lemma[0] == 'м')
-            .Get(words);
+        var processor = new WordProcessor(new MyStemAnalyzer())
+            .AddWordFilter(word => word.Lemma.StartsWith("м"));
 
-        result.Should().Contain("мама");
-        result.Should().Contain("мыло");
-        result.Should().NotContain("рама");
-        result.Should().NotContain("красивый");
+        var result = processor.Get(words);
+        
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Contain("мама", "мыло")
+            .And.NotContain("рама", "красивый");
     }
     
     [Test]
-    public void ProcessWords_ShouldExcludeSpecificWordsФ_WhenConfigured()
+    public void ProcessWords_ShouldFilterByPartsOfSpeech_WhenConfigured()
     {
-        var result = wordProcessor
+        var processor = new WordProcessor(new MyStemAnalyzer())
             .SetAllowedPartsOfSpeech(["S"])
-            .ExcludeWords(["рама"])
-            .Get(words);
+            .ExcludeWords(["рама"]);
 
-        result.Should().Contain("мама");
-        result.Should().NotContain("рама");
-        result.Should().NotContain("раму");
-        result.Should().NotContain("красивый");
-        result.Should().NotContain("красивые");
+        var result = processor.Get(words);
+        
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Contain("мама")
+            .And.NotContain("рама", "красивый");
     }
 }

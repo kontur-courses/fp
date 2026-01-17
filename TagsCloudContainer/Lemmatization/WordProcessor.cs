@@ -30,26 +30,31 @@ public class WordProcessor
         return this;
     }
 
-    public List<string> Get(IEnumerable<string> words)
+    public Result<List<string>> Get(IEnumerable<string> words)
     {
-        var batches = words
+        var batches = words?
             .Where(word => !string.IsNullOrWhiteSpace(word))
             .Chunk(800)
-            .ToList();
+            .ToList() ?? [];
 
         var allAnalysis = new List<MyStemWord>();
 
         foreach (var batch in batches)
         {
             var batchAnalysis = _analyzer.AnalyzeBatch(batch);
-            allAnalysis.AddRange(batchAnalysis);
+            if (!batchAnalysis.IsSuccess)
+                return Result.Fail<List<string>>(batchAnalysis.Error);
+
+            allAnalysis.AddRange(batchAnalysis.Value);
         }
 
-        return allAnalysis
+        var result = allAnalysis
             .Where(w => _allowedPartsOfSpeech.Contains(w.Pos))
             .Where(word => !_excludedWords.Contains(word.Lemma.ToLowerInvariant()))
             .Where(word => _filters.Count == 0 || _filters.All(filter => filter(word)))
             .Select(w => w.Lemma.ToLowerInvariant())
             .ToList();
+
+        return Result.Ok(result);
     }
 }

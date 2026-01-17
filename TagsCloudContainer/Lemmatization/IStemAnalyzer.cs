@@ -2,5 +2,5 @@
 
 public interface IStemAnalyzer
 {
-    public List<MyStemWord> AnalyzeBatch(IEnumerable<string> words);
+    public Result<List<MyStemWord>> AnalyzeBatch(IEnumerable<string> words);
 }

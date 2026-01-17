@@ -13,12 +13,13 @@ public class MyStemAnalyzer : IStemAnalyzer
     private readonly ConcurrentDictionary<string, List<MyStemWord>> _cache = new();
 
 
-    public List<MyStemWord> AnalyzeBatch(IEnumerable<string> words)
+    public Result<List<MyStemWord>> AnalyzeBatch(IEnumerable<string> words)
     {
         var inputWords = words.ToList();
         var uniqueWords = new HashSet<string>(inputWords, StringComparer.OrdinalIgnoreCase);
         var toProcess = new List<string>();
         var cachedAnalysis = new List<MyStemWord>();
+
         foreach (var word in uniqueWords)
         {
             if (_cache.TryGetValue(word, out var cached) && cached.Count > 0)
@@ -26,26 +27,27 @@ public class MyStemAnalyzer : IStemAnalyzer
             else
                 toProcess.Add(word);
         }
-        
-        List<MyStemWord> newAnalysis = [];
-        if (toProcess.Count > 0)
-        {
-            newAnalysis = ProcessBatch(toProcess);
-            
-            foreach (var word in toProcess)
-            {
-                var wordAnalysis = newAnalysis
-                    .Where(w => w.Text.Equals(word, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-                _cache[word] = wordAnalysis;
-            }
-        }
-        
+    
+        var newAnalysis = toProcess.Count > 0 
+            ? ProcessBatch(toProcess)
+            : Result.Ok(new List<MyStemWord>());
+
+        return newAnalysis.Match(
+            success => BuildFinalResult(inputWords, cachedAnalysis, success),
+            error => Result.Fail<List<MyStemWord>>(error)
+        );
+    }
+    
+    private Result<List<MyStemWord>> BuildFinalResult(
+        List<string> inputWords, 
+        List<MyStemWord> cachedAnalysis, 
+        List<MyStemWord> newAnalysis)
+    {
         var allUniqueAnalysis = cachedAnalysis.Concat(newAnalysis).ToList();
         var wordToAnalysis = allUniqueAnalysis
             .GroupBy(w => w.Text.ToLowerInvariant())
             .ToDictionary(g => g.Key, g => g.First());
-    
+
         var result = new List<MyStemWord>();
         foreach (var inputWord in inputWords)
         {
@@ -53,19 +55,27 @@ public class MyStemAnalyzer : IStemAnalyzer
             if (wordToAnalysis.TryGetValue(key, out var analysisResult))
                 result.Add(analysisResult);
         }
-    
-        return result;
+        
+        foreach (var word in newAnalysis.Select(w => w.Text))
+            _cache[word] = newAnalysis.Where(w => w.Text.Equals(word, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        return Result.Ok(result);
     }
 
-    private List<MyStemWord> ProcessBatch(IEnumerable<string> words)
+    private Result<List<MyStemWord>> ProcessBatch(IEnumerable<string> words)
     {
         var inputText = string.Join("\n", words);
 
-        using var process = StartMyStemProcess();
-        WriteInput(process, inputText);
-        var output = ReadOutput(process);
+        return Result.Of(() =>
+        {
+            using var process = StartMyStemProcess();
+            WriteInput(process, inputText);
+            var output = ReadOutput(process);
 
-        return ParseOutput(output);
+            return process.ExitCode != 0
+                ? throw new InvalidOperationException($"MyStem failed with exit code {process.ExitCode}")
+                : ParseOutput(output);
+        }, "MYSTEM_PROCESS_FAILED");
     }
 
     private Process StartMyStemProcess()
