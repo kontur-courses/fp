@@ -1,6 +1,8 @@
-﻿using FakeItEasy;
+﻿using System.Drawing;
+using FakeItEasy;
 using FluentAssertions;
 using TagsCloudContainer.Client;
+
 
 namespace TagsCloudContainerTest.Client;
 
@@ -26,17 +28,18 @@ public class ConsoleClientTests
     }
 
     [Test]
-    public void Run_ShouldReturn1_WhenInvalidArguments()
+    public void Run_ShouldReturnFailure_WhenInvalidArguments()
     {
         string[] invalidArgs = { "--invalid" };
 
         var result = client.Run(invalidArgs);
 
-        result.Should().Be(1);
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(1);
     }
 
     [Test]
-    public void RunGenerate_ShouldReturn1_WhenInvalidTagCount()
+    public void RunGenerate_ShouldReturnFailure_WhenInvalidTagCount()
     {
         var options = new GenerateOptions
         {
@@ -47,14 +50,15 @@ public class ConsoleClientTests
             MaxFontSize = 50,
             MinWordLength = 2
         };
-        
+
         var result = client.RunGenerate(options);
-        
-        result.Should().Be(1);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(1);
     }
 
     [Test]
-    public void RunGenerate_ShouldReturn1_WhenNonExistentFile()
+    public void RunGenerate_ShouldReturnFailure_WhenNonExistentFile()
     {
         var options = new GenerateOptions
         {
@@ -65,10 +69,11 @@ public class ConsoleClientTests
             MaxFontSize = 50,
             MinWordLength = 2
         };
-        
+
         var result = client.RunGenerate(options);
-        
-        result.Should().Be(1);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(1);
     }
 
     [Test]
@@ -76,9 +81,9 @@ public class ConsoleClientTests
     {
         var options = new GenerateOptions { TagCount = 0 };
         var inputFile = "anyfile.txt";
-        
+
         var result = ConsoleClient.CreateValidatedSettings(options, inputFile);
-        
+
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Contain("TagsCount должен быть больше 0");
     }
@@ -94,9 +99,9 @@ public class ConsoleClientTests
             MinWordLength = 2
         };
         var inputFile = "existing.txt";
-        
+
         var result = ConsoleClient.CreateValidatedSettings(options, inputFile);
-        
+
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Contain("MaxFontSize (10) должен быть больше MinFontSize (20)");
     }
@@ -112,9 +117,9 @@ public class ConsoleClientTests
             MinWordLength = 2
         };
         var inputFile = @"C:\nonexistent\file.txt";
-        
+
         var result = ConsoleClient.CreateValidatedSettings(options, inputFile);
-        
+
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Contain("Файл не найден");
     }
@@ -127,16 +132,41 @@ public class ConsoleClientTests
             TagCount = 10,
             MinFontSize = 10,
             MaxFontSize = 50,
-            MinWordLength = 2
+            MinWordLength = 2,
+            FontName = "Arial",
+            FontStyle = "Bold"
         };
         var inputFile = Path.GetTempFileName();
-        
+        File.WriteAllText(inputFile, "test");
+
         var result = ConsoleClient.CreateValidatedSettings(options, inputFile);
-        
+
         result.IsSuccess.Should().BeTrue();
         result.Value.TagsCount.Should().Be(10);
         result.Value.MinFontSize.Should().Be(10);
         result.Value.MaxFontSize.Should().Be(50);
         result.Value.MinWordLength.Should().Be(2);
+        result.Value.FontName.Should().Be("Arial");
+        result.Value.FontStyle.Should().Be(FontStyle.Bold);
+    }
+    
+    [Test]
+    public void CreateValidatedSettings_ShouldReturnError_WhenInvalidFontStyleName()
+    {
+        var options = new GenerateOptions
+        {
+            TagCount = 10,
+            MinFontSize = 10,
+            MaxFontSize = 50,
+            MinWordLength = 2,
+            FontName = "Arial",
+            FontStyle = "InvalidFontStyleName"
+        };
+        var inputFile = Path.GetTempFileName();
+        File.WriteAllText(inputFile, "test");
+
+        var result = ConsoleClient.CreateValidatedSettings(options, inputFile);
+
+        result.IsSuccess.Should().BeFalse();
     }
 }

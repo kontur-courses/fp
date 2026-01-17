@@ -16,11 +16,11 @@ public static class Program
         var builder = new ContainerBuilder();
 
         builder.Register(_ => new TagCloudSettings()).AsSelf().SingleInstance();
-        
+
         builder.RegisterType<TxtReader>().As<ITextReader>().SingleInstance();
-        
+
         builder.RegisterType<DocReader>().As<ITextReader>().SingleInstance();
-        
+
         builder.RegisterType<TextFileProcessor>().AsSelf().SingleInstance();
 
         builder.RegisterType<MyStemAnalyzer>().As<IStemAnalyzer>().SingleInstance();
@@ -32,11 +32,11 @@ public static class Program
         builder.RegisterType<CircularCloudLayouter>().As<ICloudLayouter>().SingleInstance();
 
         builder.RegisterType<TagCloudBuilder>().As<ITagCloudBuilder>().SingleInstance();
-        
+
         builder.RegisterType<TagCloudRenderer>().As<ICloudRenderer>().SingleInstance();
-        
+
         builder.RegisterType<TagCloudService>().As<ITagCloudService>().SingleInstance();
-        
+
         builder.RegisterType<ConsoleClient>().AsSelf().SingleInstance();
 
         return builder.Build();
@@ -46,6 +46,32 @@ public static class Program
     {
         using var container = CreateContainer();
         var client = container.Resolve<ConsoleClient>();
-        return client.Run(args);
+
+        var result = client.Run(args);
+
+        return result.Match(
+            exitCode => exitCode,
+            error =>
+            {
+                Console.WriteLine($"ОШИБКА: {error}");
+
+                PrintHelp(error);
+                return 1;
+            }
+        );
+    }
+
+    private static void PrintHelp(string error)
+    {
+        Console.WriteLine("\n🔧 Как исправить:");
+
+        if (error.Contains("Файл не найден") || error.Contains("SourceFile"))
+            Console.WriteLine("Создайте папку SourceFile");
+
+        if (error.Contains("шрифт") || error.Contains("Font"))
+            Console.WriteLine("Проверьте установку шрифта");
+
+        if (error.Contains("разместить") || error.Contains("влезло"))
+            Console.WriteLine("Увеличьте размер изображения: -w 2000 -h 1500");
     }
 }
