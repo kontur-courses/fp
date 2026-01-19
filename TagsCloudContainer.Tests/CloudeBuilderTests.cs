@@ -15,9 +15,10 @@ public class CloudeBuilderTests
         var spiralParams = new SpiralParameters(5, 0);
         var words = new[] { "оченьдлинноесловооченьдлинноесловооченьдлинноесловооченьдлинноеслово" };
         
-        Action act = () => builder.BuildCloud(words, targetSize, spiralParams).ToList();
+        var result = builder.BuildCloud(words, targetSize, spiralParams);
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*exceeds the image area size*");
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("exceeds the image area size");
     }
     
     [Test]
@@ -29,11 +30,11 @@ public class CloudeBuilderTests
         var spiralParams = new SpiralParameters(5, 0);
         var words = new[] { "мама", "мыла", "раму", "привет", "мир" };
         
-        var result = builder.BuildCloud(words, targetSize, spiralParams).ToList();
-        
-        result.Should().HaveCount(5);
-    
-        foreach (var wordRect in result)
+        var result = builder.BuildCloud(words, targetSize, spiralParams);
+        var resultValue = result.GetValueOrThrow().ToList();
+
+        resultValue.Should().HaveCount(5);
+        foreach (var wordRect in resultValue)
         {
             wordRect.Word.Should().NotBeNullOrEmpty();
             wordRect.FontSize.Should().BeGreaterThan(0);
@@ -51,18 +52,19 @@ public class CloudeBuilderTests
         var spiralParams = new SpiralParameters(5, 0);
         var words = new[] { "раз", "два", "раз", "три", "раз", "два", "раз" };
         
-        var result = builder.BuildCloud(words, targetSize, spiralParams).ToList();
+        var result = builder.BuildCloud(words, targetSize, spiralParams);
+        var resultValue = result.GetValueOrThrow().ToList();
         
-        result.Should().HaveCount(3); 
-        result[0].Word.Should().Be("раз"); 
-        result[1].Word.Should().Be("два"); 
-        result[2].Word.Should().Be("три"); 
-        result[0].FontSize.Should().BeGreaterThan(result[1].FontSize);
-        result[1].FontSize.Should().BeGreaterThan(result[2].FontSize);
+        resultValue.Should().HaveCount(3); 
+        resultValue[0].Word.Should().Be("раз"); 
+        resultValue[1].Word.Should().Be("два"); 
+        resultValue[2].Word.Should().Be("три"); 
+        resultValue[0].FontSize.Should().BeGreaterThan(resultValue[1].FontSize);
+        resultValue[1].FontSize.Should().BeGreaterThan(resultValue[2].FontSize);
     }
 
     [Test]
-    public void BuildCloud_WithEmptyWords_ShouldReturnEmptyCollection()
+    public void BuildCloud_WithEmptyWords_ShouldReturnError()
     {
         var fontMeasurer = new FontMeasurer();
         var builder = new SpiralCloudBuilder(fontMeasurer);
@@ -70,9 +72,10 @@ public class CloudeBuilderTests
         var spiralParams = new SpiralParameters(5, 0);
         var words = Array.Empty<string>();
         
-        var result = builder.BuildCloud(words, targetSize, spiralParams).ToList();
+        var result = builder.BuildCloud(words, targetSize, spiralParams);
 
-        result.Should().BeEmpty();
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("No valid words to create cloud");
     }
     
 }

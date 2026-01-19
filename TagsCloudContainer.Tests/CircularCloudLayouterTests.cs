@@ -38,8 +38,9 @@ public class CircularCloudLayouterTests
         
         foreach (var size in invalidSizes)
         {
-            Action act = () => _layouter.PutNextRectangle(size);
-            act.Should().Throw<ArgumentOutOfRangeException>();
+            var result = _layouter.PutNextRectangle(size);
+            result.IsSuccess.Should().BeFalse();
+            result.Error.Should().Contain("rectangleSize is <= 0");
         }
     }
     
@@ -48,8 +49,9 @@ public class CircularCloudLayouterTests
     {
         var rectangleSize = new Size(100, 50);
         
-        var rectangle = _layouter.PutNextRectangle(rectangleSize);
-        
+        var result = _layouter.PutNextRectangle(rectangleSize);
+
+        var rectangle = result.GetValueOrThrow();
         var rectangleCenter = GetRectangleCenter(rectangle);
         rectangleCenter.X.Should().Be(_center.X);
         rectangleCenter.Y.Should().Be(_center.Y);
@@ -65,7 +67,7 @@ public class CircularCloudLayouterTests
         for (int i = 0; i < rectangleCount; i++)
         {
             var size = new Size(_random.Next(20, 100), _random.Next(15, 60));
-            var rectangle = _layouter.PutNextRectangle(size);
+            var rectangle = _layouter.PutNextRectangle(size).GetValueOrThrow();
             rectangles.Add(rectangle);
         }
         
@@ -88,7 +90,7 @@ public class CircularCloudLayouterTests
         for (int i = 0; i < rectangleCount; i++)
         {
             var size = new Size(_random.Next(30, 80), _random.Next(20, 50));
-            rectangles.Add(_layouter.PutNextRectangle(size));
+            rectangles.Add(_layouter.PutNextRectangle(size).GetValueOrThrow());
         }
         
         foreach (var rectangle in rectangles)
@@ -109,7 +111,7 @@ public class CircularCloudLayouterTests
         
         for (int i = 0; i < rectangleCount; i++)
         {
-            rectangles.Add(_layouter.PutNextRectangle(size));
+            rectangles.Add(_layouter.PutNextRectangle(size).GetValueOrThrow());
         }
         
         var totalArea = rectangles.Sum(r => r.Width * r.Height);
@@ -128,7 +130,7 @@ public class CircularCloudLayouterTests
         for (int i = 0; i < rectangleCount; i++)
         {
             var size = new Size(_random.Next(10, 40), _random.Next(8, 25));
-            var rectangle = _layouter.PutNextRectangle(size);
+            var rectangle = _layouter.PutNextRectangle(size).GetValueOrThrow();
             
             rectangle.Left.Should().BeGreaterThanOrEqualTo(0);
             rectangle.Top.Should().BeGreaterThanOrEqualTo(0);
@@ -153,7 +155,9 @@ public class CircularCloudLayouterTests
             var rectangles = new List<Rectangle>();
             for (int i = 0; i < 10; i++)
             {
-                rectangles.Add(layouter.PutNextRectangle(new Size(50, 30)));
+                var result = layouter.PutNextRectangle(new Size(50, 30));
+                result.IsSuccess.Should().BeTrue($"Failed with parameters: {testCase}");
+                rectangles.Add(result.GetValueOrThrow());
             }
             
             for (int i = 0; i < rectangles.Count; i++)
@@ -174,7 +178,9 @@ public class CircularCloudLayouterTests
         
         for (int i = 0; i < rectangleCount; i++)
         {
-            rectangles.Add(_layouter.PutNextRectangle(new Size(40, 25)));
+            var result = _layouter.PutNextRectangle(new Size(40, 25));
+            result.IsSuccess.Should().BeTrue($"Failed to place rectangle {i}");
+            rectangles.Add(result.GetValueOrThrow());
         }
         
         for (int i = 0; i < rectangles.Count; i++)
@@ -202,8 +208,8 @@ public class CircularCloudLayouterTests
         var targetSize = new Size(1000, 1000);
         var layouter = new CircularCloudLayouter(targetSize, 5, 0);
         
-        var wideRect = layouter.PutNextRectangle(new Size(800, 10));
-        var tallRect = layouter.PutNextRectangle(new Size(10, 800));
+        var wideRect = layouter.PutNextRectangle(new Size(800, 10)).GetValueOrThrow();
+        var tallRect = layouter.PutNextRectangle(new Size(10, 800)).GetValueOrThrow();
     
         wideRect.IntersectsWith(tallRect).Should().BeFalse();
         wideRect.Right.Should().BeLessThanOrEqualTo(targetSize.Width);

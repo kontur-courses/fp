@@ -23,8 +23,9 @@ public class Tests
         var testFile = Path.Combine(_testDirectory, "with_spaces.txt");
         File.WriteAllLines(testFile, new[] { "яблоко", "слива", "вишня" });
         
-        var words = _wordSource.GetWords().ToList();
+        var result = _wordSource.GetWords();
 
+        var words = result.GetValueOrThrow();
         words.Should().HaveCount(3);
         words.Should().Contain("яблоко");
         words.Should().Contain("слива");
@@ -37,9 +38,10 @@ public class Tests
         var testFile = Path.Combine(_testDirectory, "with_spaces.txt");
         File.WriteAllLines(testFile, new[] { "яблоко", "сли ва", "вишня" });
         
-        Action act = () => _wordSource.GetWords().ToList();
-
-        act.Should().Throw<InvalidDataException>();
+        var result = _wordSource.GetWords();
+        
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("contains spaces");
     }
     
     [Test]
@@ -48,10 +50,9 @@ public class Tests
         var testFile = Path.Combine(_testDirectory, "with_spaces.txt");
         File.WriteAllLines(testFile, new[] { "яблоко", "", "вишня" });
         
-        Action act = () => _wordSource.GetWords().ToList();
-
-        act.Should().Throw<InvalidDataException>();
+        var result = _wordSource.GetWords();
+        
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("empty");
     }
-    
-
 }

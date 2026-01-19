@@ -123,17 +123,19 @@ public class integrationTests
         var composition = new Composition(options);
         var cloudApp = composition.CloudApplication;
         
-        Action act = () => cloudApp.Run(options);
+        var result = cloudApp.Run(options);
 
-        act.Should().Throw<InvalidDataException>();
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("contains spaces");
     }
     
     [Test]
-    public void Program_InvalidFontName_UsesDefaultFont()
+    public void Program_WithNonExistentFont_ShouldReturnError()
     {
         var inputFile = Path.Combine(_testDirectory, "input.txt");
         var outputFile = Path.Combine(_testDirectory, "output.png");
-        File.WriteAllLines(inputFile, new[] { "test", "font" });
+        File.WriteAllLines(inputFile, new[] { "test" });
+    
         var options = new ApplicationOptions
         {
             InputFile = inputFile,
@@ -149,13 +151,14 @@ public class integrationTests
                 ["StartAngle"] = 0
             }
         };
-        
+    
         var composition = new Composition(options);
         var cloudApp = composition.CloudApplication;
+    
+        var result = cloudApp.Run(options);
         
-        cloudApp.Run(options);
-        
-        File.Exists(outputFile).Should().BeTrue();
+        result.Error.Should().ContainAny("Font 'Font123' not found");
+
     }
     
     [Test]
@@ -248,9 +251,10 @@ public class integrationTests
         var composition = new Composition(options);
         var cloudApp = composition.CloudApplication;
         
-        var act = () => cloudApp.Run(options);
+        var result = cloudApp.Run(options);
 
-        act.Should().Throw<InvalidOperationException>();
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("Cannot read words");
     }
     
     [Test]
@@ -268,8 +272,72 @@ public class integrationTests
         var composition = new Composition(options);
         var cloudApp = composition.CloudApplication;
         
-        Action act = () => cloudApp.Run(options);
+        var result = cloudApp.Run(options);
         
-        act.Should().Throw<FileNotFoundException>().WithMessage($"*{nonexistentFile}*");
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("File not found");
     }
+    
+    [Test]
+    public void Program_WithTooSmallImageSize_ShouldReturnError()
+    {
+        var inputFile = Path.Combine(_testDirectory, "input.txt");
+        var outputFile = Path.Combine(_testDirectory, "output.png");
+        File.WriteAllLines(inputFile, new[] { "оченьдлинноеслово" });
+        var options = new ApplicationOptions
+        {
+            InputFile = inputFile,
+            OutputFile = outputFile,
+            Size = new Size(10, 10),
+            Font = "Arial",
+            FontColor = Color.Black,
+            BackgroundColor = Color.White,
+            Algorithm = "spiral",
+            AlgorithmParameters = new Dictionary<string, object>
+            {
+                ["SpiralCoefficient"] = 3,
+                ["StartAngle"] = 0
+            }
+        };
+        var composition = new Composition(options);
+        var cloudApp = composition.CloudApplication;
+    
+        var result = cloudApp.Run(options);
+    
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Match(error => error.Contains("exceeds the image area size"));
+    }
+    
+    [Test]
+    public void Program_WithInvalidSpiralParameters_ShouldReturnError()
+    {
+        var inputFile = Path.Combine(_testDirectory, "input.txt");
+        var outputFile = Path.Combine(_testDirectory, "output.png");
+        File.WriteAllLines(inputFile, new[] { "test" });
+    
+        var options = new ApplicationOptions
+        {
+            InputFile = inputFile,
+            OutputFile = outputFile,
+            Size = _size,
+            Font = "Arial",
+            FontColor = Color.Black,
+            BackgroundColor = Color.White,
+            Algorithm = "spiral",
+            AlgorithmParameters = new Dictionary<string, object>
+            {
+                ["SpiralCoefficient"] = -5, 
+                ["StartAngle"] = 0
+            }
+        };
+    
+        var composition = new Composition(options);
+        var cloudApp = composition.CloudApplication;
+    
+        var result = cloudApp.Run(options);
+    
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().ContainAny("negative coefficient");
+    }
+    
 }

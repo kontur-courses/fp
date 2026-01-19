@@ -27,7 +27,9 @@ public class CliTests
     public void TearDown()
     {
         if (Directory.Exists(_tempDir))
+        {
             Directory.Delete(_tempDir, true);
+        }
     }
     
     [Test]
@@ -40,16 +42,9 @@ public class CliTests
             "--size", "800x600"    
         };
         
-        var parser = new CommandLine.Parser(with => with.HelpWriter = null);
-        var result = parser.ParseArguments<CommandLineOptions>(args);
-        result.Tag.Should().Be(ParserResultType.Parsed);
-    
-        result.WithParsed(options =>
-        {
-            options.InputFile.Should().Be(_testInputFile);
-            options.OutputFile.Should().Be(_testOutputFile);
-            options.Size.Should().Be("800x600");
-        });
+        var result = CliProgram.RunProgram(args);
+        
+        result.IsSuccess.Should().BeTrue();
     }
     
     [Test]
@@ -57,34 +52,17 @@ public class CliTests
     {
         var args = new[]
         {
-            _testOutputFile,   
             "--size", "800x600"
         };
         
-        var parser = new CommandLine.Parser(with => with.HelpWriter = null);
-        var result = parser.ParseArguments<CommandLineOptions>(args);
+        var result = CliProgram.RunProgram(args);
         
-        result.Tag.Should().Be(ParserResultType.Parsed);
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("Input file is required");
     }
     
     [Test]
-    public void ParseArguments_WithHelp_ShouldNotParse()
-    {
-        var args = new[] { "--help" };
-        
-        var parser = new CommandLine.Parser(with => with.HelpWriter = null);
-        var result = parser.ParseArguments<CommandLineOptions>(args);
-        
-        result.Tag.Should().Be(ParserResultType.NotParsed);
-        result.WithNotParsed(errors =>
-        {
-            errors.Should().NotBeEmpty();
-            errors.Should().Contain(e => e is HelpRequestedError);
-        });
-    }
-    
-    [Test]
-    public void ParseArguments_WithInvalidSizeFormat_ShouldStillParse()
+    public void ParseArguments_WithInvalidSizeFormat_ShouldReturnError()
     {
         var args = new[]
         {
@@ -93,15 +71,10 @@ public class CliTests
             "--size", "invalid"
         };
         
-        var parser = new CommandLine.Parser(with => with.HelpWriter = null);
-        var result = parser.ParseArguments<CommandLineOptions>(args);
+        var result = CliProgram.RunProgram(args);
         
-        result.Tag.Should().Be(ParserResultType.Parsed, "argument parsing is success");
-        
-        result.WithParsed(options =>
-        {
-            options.Size.Should().Be("invalid");
-        });
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("Invalid size format");
     }
     
     [Test]
