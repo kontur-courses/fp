@@ -9,23 +9,23 @@ namespace TagsCloudContainer.Core.Saver;
 
 public class PngImageSaver : IImageSaver
 {
-    public Result<bool> Save(Bitmap bitmap, string path)
+    public Result Save(Bitmap bitmap, string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            return Result.Fail<bool>("Путь для сохранения изображения не указан");
+            return Result.Fail("Путь для сохранения изображения не указан");
 
         var invalidChars = Path.GetInvalidPathChars();
         if (path.IndexOfAny(invalidChars) >= 0)
-            return Result.Fail<bool>($"Путь содержит недопустимые символы '{path}': ");
+            return Result.Fail($"Путь содержит недопустимые символы '{path}': ");
 
         var ensureDirResult = EnsureDirectory(path);
         if (!ensureDirResult.IsSuccess)
-            return Result.Fail<bool>(ensureDirResult.Error);
+            return Result.Fail(ensureDirResult.Error);
 
         return SaveBitmap(bitmap, path);
     }
 
-    private static Result<bool> EnsureDirectory(string filePath)
+    private static Result EnsureDirectory(string filePath)
     {
         var directory = Path.GetDirectoryName(filePath);
         if (string.IsNullOrEmpty(directory) || Directory.Exists(directory))
@@ -38,15 +38,15 @@ public class PngImageSaver : IImageSaver
         }
         catch (UnauthorizedAccessException)
         {
-            return Result.Fail<bool>($"Нет прав на создание директории для '{filePath}'");
+            return Result.Fail($"Нет прав на создание директории для '{filePath}'");
         }
         catch (IOException ex)
         {
-            return Result.Fail<bool>($"Не удалось создать директорию для '{filePath}': {ex.Message}");
+            return Result.Fail($"Не удалось создать директорию для '{filePath}': {ex.Message}");
         }
     }
 
-    private static Result<bool> SaveBitmap(Bitmap bitmap, string path)
+    private static Result SaveBitmap(Bitmap bitmap, string path)
     {
         try
         {
@@ -55,15 +55,15 @@ public class PngImageSaver : IImageSaver
         }
         catch (UnauthorizedAccessException)
         {
-            return Result.Fail<bool>($"Нет доступа для записи в '{path}'. Проверьте права на запись");
+            return Result.Fail($"Нет доступа для записи в '{path}'. Проверьте права на запись");
         }
         catch (IOException ex)
         {
-            return Result.Fail<bool>($"Не удалось сохранить изображение в '{path}'. Попробуйте снова: {ex.Message}");
+            return Result.Fail($"Не удалось сохранить изображение в '{path}'. Попробуйте снова: {ex.Message}");
         }
         catch (ExternalException ex)
         {
-            return Result.Fail<bool>($"Проверьте, что диск не заполнен и файл не занят: {ex.Message}");
+            return Result.Fail($"Проверьте, что диск не заполнен и файл не занят: {ex.Message}");
         }
     }
 }

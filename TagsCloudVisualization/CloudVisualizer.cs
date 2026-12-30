@@ -10,40 +10,40 @@ public static class CloudVisualizer
     private const int CenterPointRadius = 3;
     private const int ColorAlpha = 150;
 
-    public static Result<bool> SaveToFile(IEnumerable<Rectangle> rectangles, Point center, string path)
+    public static Result SaveToFile(IEnumerable<Rectangle> rectangles, Point center, string path)
     {
         var validationResult = ValidateInput(rectangles, path);
         if (!validationResult.IsSuccess)
-            return Result.Fail<bool>(validationResult.Error);
+            return Result.Fail(validationResult.Error);
 
         var rectangleList = rectangles.ToList();
 
         var boundsResult = GetBounds(rectangleList);
         if (!boundsResult.IsSuccess)
-            return Result.Fail<bool>(boundsResult.Error);
+            return Result.Fail(boundsResult.Error);
 
         var bounds = boundsResult.GetValueOrThrow();
 
         var bitmapResult = CreateBitmap(bounds);
         if (!bitmapResult.IsSuccess)
-            return Result.Fail<bool>(bitmapResult.Error);
+            return Result.Fail(bitmapResult.Error);
 
         using var bitmap = bitmapResult.GetValueOrThrow();
 
         var drawResult = DrawCloud(bitmap, rectangleList, center, bounds);
         if (!drawResult.IsSuccess)
-            return Result.Fail<bool>(drawResult.Error);
+            return Result.Fail(drawResult.Error);
 
         return SaveBitmap(bitmap, path);
     }
 
-    private static Result<bool> ValidateInput(IEnumerable<Rectangle> rectangles, string path)
+    private static Result ValidateInput(IEnumerable<Rectangle> rectangles, string path)
     {
         if (rectangles == null)
-            return Result.Fail<bool>("Список прямоугольников не задан");
+            return Result.Fail("Список прямоугольников не задан");
 
         if (string.IsNullOrWhiteSpace(path))
-            return Result.Fail<bool>("Путь для сохранения изображения не указан");
+            return Result.Fail("Путь для сохранения изображения не указан");
 
         return Result.Ok(true);
     }
@@ -73,14 +73,14 @@ public static class CloudVisualizer
         Result.Of( () => new Bitmap(bounds.Width, bounds.Height),
             $"Не удалось создать изображение {bounds.Width}x{bounds.Height}");
 
-    private static Result<bool> DrawCloud( Bitmap bitmap, IReadOnlyList<Rectangle> rectangles, Point center,
+    private static Result DrawCloud( Bitmap bitmap, IReadOnlyList<Rectangle> rectangles, Point center,
         Rectangle bounds)
     {
         var graphicsResult = Result.Of( () => Graphics.FromImage(bitmap),
             "Не удалось создать графический контекст");
 
         if (!graphicsResult.IsSuccess)
-            return Result.Fail<bool>(graphicsResult.Error);
+            return Result.Fail(graphicsResult.Error);
 
         using var graphics = graphicsResult.GetValueOrThrow();
         graphics.Clear(Color.White);
@@ -91,7 +91,7 @@ public static class CloudVisualizer
         return Result.Ok(true);
     }
 
-    private static Result<bool> SaveBitmap(Bitmap bitmap, string path)
+    private static Result SaveBitmap(Bitmap bitmap, string path)
     {
         return Result.Of( () =>
             {
@@ -126,8 +126,7 @@ public static class CloudVisualizer
             CenterPointRadius * 2);
     }
 
-    private static void DrawRectangles(
-        Graphics graphics, IReadOnlyList<Rectangle> rectangles, Point offset)
+    private static void DrawRectangles(Graphics graphics, IReadOnlyList<Rectangle> rectangles, Point offset)
     {
         var random = new Random();
 

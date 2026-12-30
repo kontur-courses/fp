@@ -36,8 +36,7 @@ public static class Program
             .Bind(outputPath => GenerateAndSave(options, inputPath, outputPath)));
     }
 
-    private static Result<string> GenerateAndSave(
-        Options options, string inputPath, string outputPath)
+    private static Result<string> GenerateAndSave(Options options, string inputPath, string outputPath)
     {
         var fontResult = FontHelper.CreateFont(options.FontFamily, options.FontSize);
         if (!fontResult.IsSuccess)
@@ -83,7 +82,7 @@ public static class Program
         return generator.Generate(inputPath, options.Width, options.Height, font);
     }
 
-    private static Result<bool> SaveBitmap(ILifetimeScope scope, Bitmap bitmap, string outputPath)
+    private static Result SaveBitmap(ILifetimeScope scope, Bitmap bitmap, string outputPath)
     {
         var saver = scope.Resolve<IImageSaver>();
         return saver.Save(bitmap, outputPath);

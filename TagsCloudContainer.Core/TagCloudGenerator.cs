@@ -100,12 +100,12 @@ public class TagCloudGenerator
         return Result.Ok(bitmap);
     }
 
-    private Result<bool> DrawWord(Graphics graphics, string word, int count, int maxFrequency,int width, int height,
+    private Result DrawWord(Graphics graphics, string word, int count, int maxFrequency,int width, int height,
         Font font)
     {
         var layoutResult = PrepareWordLayout(graphics, word, count, maxFrequency, width, height, font);
         if (!layoutResult.IsSuccess)
-            return Result.Fail<bool>(layoutResult.Error);
+            return Result.Fail(layoutResult.Error);
 
         var (wordFont, rectangle) = layoutResult.GetValueOrThrow();
 
@@ -147,13 +147,13 @@ public class TagCloudGenerator
         return Result.Ok((wordFont, rectangle));
     }
 
-    private Result<bool> RenderWord(Graphics graphics, string word, Font wordFont, Rectangle rectangle, int count,
+    private Result RenderWord(Graphics graphics, string word, Font wordFont, Rectangle rectangle, int count,
         int maxFrequency)
     {
         var brushResult = Result.Of( () => new SolidBrush(painter.GetColor(count, maxFrequency)),
             $"Не удалось создать кисть для слова '{word}'");
         if (!brushResult.IsSuccess)
-            return Result.Fail<bool>(brushResult.Error);
+            return Result.Fail(brushResult.Error);
 
         using var brush = brushResult.GetValueOrThrow();
         var drawResult = Result.Of( () =>
